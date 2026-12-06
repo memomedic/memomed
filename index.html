@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f766e" />
+    <title>Mémomed</title>
+    <style>
+      :root { --ink:#16222b; --muted:#64727c; --line:#dce5e6; --paper:#fffefa; --accent:#0f766e; --soft:#e4f3f1; }
+      * { box-sizing: border-box; }
+      body { margin:0; min-height:100vh; color:var(--ink); font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:#f1f5f4; }
+      main { max-width:920px; margin:auto; padding:48px 20px 72px; }
+      header { display:flex; justify-content:space-between; align-items:end; gap:24px; margin-bottom:30px; }
+      h1 { margin:0; font-size:clamp(2rem,5vw,2rem); line-height:1; }
+      .subtitle { margin:8px 0 0; color:var(--muted); }
+      .back { color:var(--accent); text-decoration:none; font-weight:700; }
+      .search { width:100%; padding:15px 17px; border:1px solid var(--line); border-radius:13px; outline:none; background:var(--paper); font:inherit; }
+      .search:focus { border-color:var(--accent); box-shadow:0 0 0 3px #0f766e20; }
+      section { margin-top:36px; }
+      h2 { margin:12 0 0px; color:var(--muted); font-size:1rem; letter-spacing:.03em; text-transform:uppercase; }
+      .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; }
+      .card { width:100%; display:flex; align-items:center; gap:13px; min-height:78px; padding:14px; border:1px solid var(--line); border-radius:13px; background:var(--paper); color:inherit; text-align:left; font:inherit; cursor:pointer; }
+      .card:hover,.card:focus-visible { transform:translateY(-2px); border-color:#8bc6c1; outline:none; }
+      .icon { width:36px; height:42px; display:grid; place-items:center; flex:0 0 auto; border-radius:8px; color:var(--accent); background:var(--soft); font-weight:800; font-size:.75rem; }
+      .label { display:block; font-weight:700; }.detail { display:block; margin-top:2px; color:var(--muted); font-size:.86rem; }
+      h5 {margin:15px 0 0px; color:var(--muted); font-size:1.3rem;text-transform:uppercase; }
+      dialog { width:min(920px,calc(100% - 32px)); max-height:92vh; padding:0; border:0; border-radius:16px; box-shadow:0 18px 60px #14292640; }
+      dialog::backdrop { background:#10251c80; }
+      .modal-head { display:flex; justify-content:space-between; gap:16px; align-items:center; padding:20px 22px 14px; border-bottom:1px solid var(--line); }
+      .modal-head h3 { margin:0; font-size:1.25rem; }.close { border:0; background:transparent; color:var(--muted); font-size:1.7rem; cursor:pointer; }
+      .content { min-height:310px; padding:20px 22px; color:var(--ink); background:var(--paper); white-space:normal; }
+      .content h4 { margin:0 0 16px; color:var(--accent); font-size:1.05rem; }
+      .content p { margin:0 0 3px; }.content ul { margin:0 0 15px; padding-left:22px; }.content li { margin:5px 0; }
+      .content strong { color:#0d4f4a; }.content .note { padding:11px 13px; border-left:3px solid var(--accent); border-radius:0 8px 8px 0; background:var(--soft); }
+      .actions { display:flex; justify-content:flex-end; padding:14px 22px 20px; }.copy { padding:10px 15px; border:0; border-radius:9px; color:white; background:var(--accent); font:inherit; font-weight:700; cursor:pointer; }
+      .empty { display:none; text-align:center; color:var(--muted); }.hint { margin-top:45px; color:var(--muted); font-size:.85rem; }
+      @media (max-width:560px) { main { padding-top:30px; } header { align-items:start; flex-direction:column; gap:14px; } }
+    </style>
+
+    <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const password = "memomed";
+    const login = document.querySelector("#login");
+    const form = document.querySelector("#login-form");
+    const input = document.querySelector("#password");
+    const error = document.querySelector("#error");
+    const logout = document.querySelector("#logout");
+
+logout.addEventListener("click", () => {
+  sessionStorage.removeItem("memomed-access");
+  window.location.reload();
+});
+
+    if (sessionStorage.getItem("memomed-access") === "ok") {
+      login.remove();
+      return;
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      if (input.value === password) {
+        sessionStorage.setItem("memomed-access", "ok");
+        login.remove();
+      } else {
+        error.textContent = "Mot de passe incorrect.";
+        input.value = "";
+        input.focus();
+      }
+    });
+  });
+</script>
+  </head>
+  <style>
+  #login {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: #f1f5f4;
+  }
+
+  #login-form {
+    width: min(360px, 100%);
+    padding: 28px;
+    border-radius: 16px;
+    background: #fffefa;
+    box-shadow: 0 12px 35px #14292625;
+  }
+
+  #login h1 { margin: 0; color: #0f766e; }
+  #login p { color: #64727c; }
+
+  #login input {
+    width: 100%;
+    margin: 12px 0;
+    padding: 13px;
+    border: 1px solid #dce5e6;
+    border-radius: 9px;
+    font: inherit;
+  }
+
+  #login button {
+    width: 5%;
+    padding: 1px;
+    border: 0;
+    border-radius: 1px;
+    color: white;
+    background: #0f766e;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  #error { color: #b54236; font-size: .9rem; }
+</style>
+
+
+  <body>
+    <div id="login">
+  <form id="login-form">
+    <h1></h1>
+    <p></p>
+    <input id="password" type="password" placeholder="" autofocus />
+    <button>-</button>
+    <p id="error"></p>
+  </form>
+</div>
+    <main>
+      <header>
+        <div><h1>Mémomed</h1><p class="subtitle">Trames</p></div>
+        <a class="logout" id="logout" href="#">Déconnexion</a>
+      </header>
+      <input class="search" id="search" type="search" placeholder="Rechercher une trame…" aria-label="Rechercher une trame" autofocus />
+
+      <!-- Pour créer une trame : duplique un bouton .card et ajoute son texte dans le script ci-dessous. -->
+      <section data-group><h2>Administratif</h2><div class="cards">
+        <button class="card" data-template="ObservU"><span class="icon">TXT</span><span><span class="label">Observation urgences</span><span class="detail">Observation médicale initiale</span></span></button>
+        <button class="card" data-template="FHR"><span class="icon">TXT</span><span><span class="label">FHR</span><span class="detail">FHR service</span></span></button>
+      </div></section>
+      <section data-group><h2>Clinique</h2><div class="cards">
+        <button class="card" data-template="interrogatoire"><span class="icon">TXT</span><span><span class="label">Interrogatoire</span><span class="detail">Tout venant</span></span></button>
+        <button class="card" data-template="abdo"><span class="icon">TXT</span><span><span class="label">Douleur abdominale</span><span class="detail">Trame d’observation</span></span></button>
+      </div></section>
+      <p class="empty" id="empty">Aucune trame ne correspond à cette recherche.</p>
+      <p class="hint">Les contenus ci-dessous sont des exemples à personnaliser selon tes pratiques et tes protocoles locaux.</p>
+    </main>
+
+    <dialog id="modal">
+      <div class="modal-head"><h3 id="modal-title"></h3><button class="close" aria-label="Fermer">×</button></div>
+      <div class="content" id="content" aria-label="Contenu de la trame"></div>
+      <div class="actions"><button class="copy" id="copy">Copier le texte</button></div>
+    </dialog>
+
+    <script>
+      // Tu peux utiliser <h4>, <strong>, <p>, <ul><li> et <div class="note"> dans chaque texte.
+      const templates = {
+        ObservU: { title: 'Observation médicale aux urgences', text: `<section>
+                <h3>Motif de consultation</h3>
+                <p></p>
+
+                <h3>MT</h3>
+                <p></p>
+
+                <h3>Antécédents</h3>
+                <p>
+                  - Médicaux :<br>
+                  - Chirurgicaux :<br>
+                  - Gynécologiques :<br>
+                  - Familiaux :
+                </p>
+
+                <h3>Traitements</h3>
+                <p></p>
+
+                <h3>Allergies</h3>
+                <p></p>
+
+                <h3>Toxiques</h3>
+                <p>
+                  - OH<br>
+                  - Tabac<br>
+                  - Stupéfiants
+                </p>
+
+                <h3>Mode de vie</h3>
+                <p>
+                  - Travail :<br>
+                  - Lieu de vie :<br>
+                  &nbsp;&nbsp;- Domicile ou institution<br>
+                  &nbsp;&nbsp;- Appartement ou maison avec étage, accès avec ascenseur ou escaliers<br>
+                  &nbsp;&nbsp;- Environnement familial avec enfants présents ou IDE/Auxiliaire/Aide-ménagère<br>
+                  &nbsp;&nbsp;- Livraison repas, nombre de passages par jour/semaine<br>
+                  - Réalisation des AVQ : toilette, repas, courses, traitement, canne, déambulateur, fauteuil…
+                </p>
+
+                <h3>Histoire de la maladie</h3>
+                <p>
+                  - Début :<br>
+                  &nbsp;&nbsp;- Depuis quand<br>
+                  &nbsp;&nbsp;- Installation brutale ou progressive
+                </p>
+
+                <p><em>(LITHIASE)</em></p>
+
+                <p>
+                  - Localisation<br>
+                  - Intensité<br>
+                  - Type<br>
+                  - Horaire<br>
+                  - Irradiation<br>
+                  - Associés (signes)<br>
+                  - Soulagement / aggravation<br>
+                  - Évolution
+                </p>
+
+                <h3>Examen clinique</h3>
+
+                <h4>Paramètres hémodynamiques et vitaux</h4>
+                <p>
+                  - GS<br>
+                  - PA<br>
+                  - FC<br>
+                  - FR / SpO2<br>
+                  - T°C<br>
+                  - EN
+                </p>
+
+                <h4>Sur le plan psychique et cognitif</h4>
+                <p>
+                  - Patient calme, coopérant. Humeur stable. Discours cohérent.<br>
+                  - Vigilant et orienté dans le temps et l’espace.
+                </p>
+
+                <h4>Sur le plan cardio-vasculaire</h4>
+                <p>
+                  - Bruits du cœur réguliers sans souffle perçu.<br>
+                  - Pas de marbrures, TRC &lt; 3 secondes.<br>
+                  - Pas d’OMI, mollets souples et indolores.
+                </p>
+
+                <h4>Sur le plan pulmonaire</h4>
+                <p>
+                  - Eupnéique en AA, SpO2 %<br>
+                  - Murmure vésiculaire clair et symétrique.<br>
+                  - Pas de signe de lutte respiratoire.
+                </p>
+
+                <h4>Sur le plan uro-digestif</h4>
+                <p>
+                  - Abdomen souple et dépressible, pas de défense, pas de contracture.<br>
+                  - Pas d’hépatomégalie ni de splénomégalie palpée.<br>
+                  - Pas de signes fonctionnels urinaires.<br>
+                  - BHA bien perçus.<br>
+                  - Dernières selles le …, d’aspect …
+                </p>
+
+                <h4>Sur le plan neurologique</h4>
+                <p>
+                  - GS 15, orienté(e) dans le temps et dans l’espace.<br>
+                  - Pas de trouble de la marche.<br>
+                  - Pas de déficit sensitivo-moteur objectivé.<br>
+                  - Pas d’anomalie des paires crâniennes.
+                </p>
+
+                <h4>Sur le plan cutané</h4>
+                <p></p>
+
+                <h3>Conclusion et proposition de prise en charge</h3>
+                <p></p>
+                </section>` },
+        FHR: { title: 'FHR', text: `<h5>État général</h5>
+              <p>Patient en bon / moyen / mauvais état général. OMS : …</p>
+              <p>Hydratation correcte.</p>
+
+              <h5>Sensoriel</h5>
+              <p>Acuité visuelle et auditive conservées.</p>
+              <p>Pas d’anomalie olfactive ou gustative rapportée.</p>
+              <p>Sensibilité superficielle et profonde conservées.</p>
+
+              <h5>Psychique et cognitif</h5>
+              <p>Patient calme, coopérant. Humeur stable. Discours cohérent.</p>
+              <p>Pas de trouble du comportement objectivé.</p>
+              <p>Patient conscient, vigilant et orienté dans le temps et l’espace.</p>
+              <p>Mémoire et fonctions cognitives grossièrement conservées.</p>
+              <p><strong>Patient vigilant, orienté, discours cohérent, sans trouble cognitivo-comportemental évident.</strong></p>
+
+              <h5>Douleur</h5>
+              <p>Patient algique / non algique au repos.</p>
+              <p>EVA à …/10.</p>
+              <p>Pas de douleur provoquée à l’examen clinique.</p>
+              <p>Traitement antalgique efficace / partiellement efficace.</p>
+              <p><strong>EVA …/10, douleur contrôlée / non contrôlée sous traitement.</strong></p>
+
+              <h5>Cardio-vasculaire</h5>
+              <ul>
+                <li>FC : …</li>
+                <li>TA : …</li>
+                <li>Pas de douleur thoracique.</li>
+                <li>Bruits du cœur réguliers sans souffle perçu.</li>
+                <li>Pas de turgescence jugulaire ni de reflux hépato-jugulaire.</li>
+                <li>Mollets souples et indolores, pas d’œdème des membres inférieurs.</li>
+                <li>Pouls pédieux perçus et symétriques.</li>
+                <li>Pas de marbrure, TRC &lt; 3 s.</li>
+              </ul>
+
+              <h5>Pneumologique</h5>
+              <p>Eupnéique en air ambiant, SpO<sub>2</sub> … %.</p>
+              <p>Murmure vésiculaire bien perçu bilatéralement, sans bruit surajouté, râle, sibilant ni crépitant.</p>
+              <p>Pas de signe de lutte respiratoire.</p>
+
+              <h5>Hépato-gastro-entérologique</h5>
+              <ul>
+                <li>Abdomen souple, dépressible et indolore.</li>
+                <li>Pas d’hépatosplénomégalie.</li>
+                <li>Pas de défense ni contracture.</li>
+                <li>Pas de masse palpable.</li>
+                <li>BHA bien perçus.</li>
+                <li>Dernières selles le …</li>
+              </ul>
+
+              <h5>Sein et appareil uro-génital</h5>
+              <ul>
+                <li>Pas de signe fonctionnel urinaire ni d’hématurie.</li>
+                <li>Pas de douleur à l’ébranlement lombaire.</li>
+                <li>Pas de plainte mammaire ni de nodule retrouvé à la palpation.</li>
+              </ul>
+
+              <h5>Neurologique</h5>
+              <p>Patient conscient, vigilant, orienté. Langage et compréhension conservés.</p>
+              <p>Examen des paires crâniennes sans anomalie objectivée.</p>
+              <p>Pas de déficit sensitivomoteur objectivé aux 4 membres. Tonus normal.</p>
+              <p>ROT présents et symétriques, réflexe plantaire normal.</p>
+              <p>Coordination conservée, pas de syndrome cérébelleux. Marche stable, Romberg négatif.</p>
+              <p>Absence de syndrome méningé.</p>
+
+              <h3>Fonctions supérieures</h3>
+              <ul>
+                <li>Pas d’aphasie objectivée.</li>
+                <li>Pas d’apraxie / d’agnosie.</li>
+                <li>Mémoire et compréhension globalement conservées.</li>
+                <li>Pas de syndrome confusionnel.</li>
+              </ul>
+
+              <h3>Paires crâniennes</h3>
+              <ul>
+                <li>Pupilles isocores et réactives.</li>
+                <li>Motricité oculaire extrinsèque conservée, pas de diplopie.</li>
+                <li>Champ visuel sans déficit évident.</li>
+                <li>Sensibilité faciale conservée.</li>
+                <li>Face symétrique, pas de paralysie faciale.</li>
+                <li>Audition grossièrement conservée.</li>
+                <li>Voile du palais ascensionnant symétriquement.</li>
+                <li>Langue médiane.</li>
+                <li>Élévation des épaules conservée.</li>
+              </ul>
+
+              <h3>Motricité et réflexes</h3>
+              <ul>
+                <li>Pas de déficit moteur objectivé aux 4 membres.</li>
+                <li>Ou déficit moteur prédominant en … coté à …/5 selon le score MRC.</li>
+                <li>Tonus normal / hypertonie / hypotonie.</li>
+                <li>Pas d’amyotrophie ni fasciculations.</li>
+                <li>Manœuvres des bras tendus et de Mingazzini : sans déficit / déficitaires.</li>
+                <li>ROT présents et symétriques, ou vifs / diminués / abolis en …</li>
+                <li>Pas de diffusion polycinétique.</li>
+                <li>Signe de Babinski absent / présent.</li>
+              </ul>
+
+              <h3>Sensibilité, coordination et marche</h3>
+              <ul>
+                <li>Sensibilité superficielle et profonde conservée.</li>
+                <li>Pas de niveau sensitif ni d’ataxie proprioceptive.</li>
+                <li>Épreuves doigt-nez et talon-genou correctes.</li>
+                <li>Pas de dysmétrie, d’adiadococinésie ni de tremblement d’intention.</li>
+                <li>Station debout stable et marche autonome sans aide.</li>
+                <li>Marche sur talons et pointes possible.</li>
+                <li>Romberg négatif.</li>
+              </ul>
+
+              <h3>Signes méningés</h3>
+              <ul>
+                <li>Absence de raideur méningée.</li>
+                <li>Kernig et Brudzinski négatifs.</li>
+              </ul>
+
+              <p><strong>Conclusion :</strong> examen neurologique sans anomalie focale objectivée.</p>
+              <p><strong>Version courte :</strong> Patient conscient, vigilant et orienté. Pas de déficit neurologique focal. Paires crâniennes sans anomalie. ROT symétriques, pas de Babinski. Marche stable.</p>
+
+              <h5>Locomoteur</h5>
+              <ul>
+                <li>Pas de déformation ni d’amyotrophie objectivée.</li>
+                <li>Mobilisation active et passive conservée.</li>
+                <li>Absence de douleur articulaire provoquée.</li>
+                <li>Pas d’épanchement ni de signe inflammatoire articulaire.</li>
+                <li>Force musculaire conservée aux 4 membres.</li>
+                <li>Marche stable sans aide technique.</li>
+              </ul>
+              <p><strong>Pas d’anomalie locomotrice objectivée. Mobilité conservée, sans douleur ni déficit moteur. Marche stable.</strong></p>
+
+              <h5>Cutané</h5>
+              <p>Pas de lésion cutanée notable, d’escarre ni d’éruption.</p>
+
+              <h5>Thyroïde</h5>
+              <p>Pas de goitre palpable. Thyroïde souple, non douloureuse.</p>
+
+              <h5>Aires ganglionnaires</h5>
+              <p>Absence d’adénopathie cervicale, sus-claviculaire, axillaire ou inguinale palpable.</p>` },
+        interrogatoire: { title: 'Interrogatoire tout venant', text: `<table class="tableau-medical">
+                <thead>
+                  <tr>
+                    <th>MATATET</th>
+                    <th>MDTASFR</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <ul>
+                        <li>Motif</li>
+                        <li>Antécédent</li>
+                        <li>Traitement</li>
+                        <li>Allergie</li>
+                        <li>Toxique</li>
+                        <li>Enceinte ?</li>
+                        <li>Travail</li>
+                      </ul>
+                    </td>
+                    <td>
+                      <ul>
+                        <li>Mode d’apparition</li>
+                        <li>Durée</li>
+                        <li>Type</li>
+                        <li>Amélioration/Aggravation</li>
+                        <li>Signes associés</li>
+                        <li>FDR lié à la plainte</li>
+                        <li>Retentissement (scolaire à rajouter en pédiatrie !)</li>
+                      </ul>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <style>
+                .tableau-medical {
+                  width: 100%;
+                  border-collapse: collapse;
+                  font-family: Arial, sans-serif;
+                  font-size: 14px;
+                  color: #333;
+                }
+
+                .tableau-medical th {
+                  padding: 8px 10px;
+                  text-align: left;
+                  color: #d65b57;
+                  background: #f3f3f3;
+                  font-size: 12px;
+                }
+
+                .tableau-medical td {
+                  width: 50%;
+                  padding: 7px 10px;
+                  vertical-align: top;
+                  border-bottom: 1px solid #eee;
+                }
+
+                .tableau-medical ul {
+                  margin: 0;
+                  padding-left: 16px;
+                }
+
+                .tableau-medical li {
+                  margin: 2px 0;
+                }
+              </style>` },
+        abdo: { title: 'TEST', text: `` }
+      };
+      const modal = document.querySelector('#modal'), content = document.querySelector('#content'), title = document.querySelector('#modal-title');
+      document.querySelectorAll('.card').forEach(card => card.addEventListener('click', () => { const item = templates[card.dataset.template]; title.textContent = item.title; content.innerHTML = item.text; modal.showModal(); }));
+      document.querySelector('.close').addEventListener('click', () => modal.close());
+      document.querySelector('#copy').addEventListener('click', async () => { await navigator.clipboard.writeText(content.innerText); document.querySelector('#copy').textContent = 'Copié !'; setTimeout(() => document.querySelector('#copy').textContent = 'Copier le texte', 1400); });
+      const search = document.querySelector('#search'), groups = [...document.querySelectorAll('[data-group]')], empty = document.querySelector('#empty');
+      search.addEventListener('input', () => { let count = 0; groups.forEach(group => { let visible = 0; group.querySelectorAll('.card').forEach(card => { const match = card.textContent.toLowerCase().includes(search.value.trim().toLowerCase()); card.hidden = !match; visible += match; }); group.hidden = !visible; count += visible; }); empty.style.display = count ? 'none' : 'block'; });
+    </script>
+  </body>
+</html>
