@@ -408,7 +408,7 @@ logout.addEventListener("click", () => {
 
               <h5>Aires ganglionnaires</h5>
               <p>Absence d’adénopathie cervicale, sus-claviculaire, axillaire ou inguinale palpable.</p>` },
-        interrogatoire: { title: 'Interrogatoire tout venant', text: `<table class="tableau-medical">
+        interrogatoire: { title: 'Interrogatoire', text: `<table class="tableau-medical">
                 <thead>
                   <tr>
                     <th>MATATET</th>
@@ -475,7 +475,81 @@ logout.addEventListener("click", () => {
                 .tableau-medical li {
                   margin: 2px 0;
                 }
-              </style>` },
+              </style>
+
+  <table class="vitales">
+  <caption>GÉRIATRIE</caption>
+  <thead>
+    <tr>
+      <th scope="col">TOUT VENANT : SADE</th>
+      <th scope="col">CHUTES : PREDISPOSITIONS</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Sens : déficiences sensorielles <br>
+Aides (humaines, techniques et financières)<br>
+Dimensions :<br>
+• Fonctions cognitives : MMSE et CAM<br>
+• Autonomie et indépendance fonctionnelle : ADL et IADL<br>
+• Risque de chutes<br>
+• État nutritionnel : MNA<br>
+• Dépression : GDS<br>
+• Risque d’escarres : Norton, Braden et Waterlow<br>
+Environnement familial/social<br>
+</td>
+
+        
+      <td>
+Perte d’autonomie : aides HUMAINES & TECHNIQUES<br>
+Retentissement : syndrome post-chute<br>
+Environnement<br>
+Démence : troubles cognitifs<br>
+Iatrogénie<br>
+Sens : anomalie visuelle et auditive<br>
+Psycho : humeur dépressive<br>
+Organe : cardio/neuro/pneumo<br>
+Sexe<br>
+Infectiologie : anomalie + contage<br>
+Trauma : TC + plaie/contusion/hématome + douleur aiguë<br>
+Index glycémique<br>
+Os : arthrose & fracture (attitude vicieuse/déformation)<br>
+Nutrition<br>
+Station au sol → durée au sol + témoin + escarres ?<br>
+</td>
+    </tr>
+  </tbody>   
+</table>
+
+ <style>
+      .vitales {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+}
+
+.vitales caption {
+  text-align: left;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.vitales th,
+.vitales td {
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  text-align: left;
+}
+
+.vitales th {
+  background: var(--soft);
+  color: var(--accent);
+}
+
+.vitales tbody tr:nth-child(even) {
+  background: #f8fafb;
+}
+       </style>` },
         abdo: { title: 'TEST', text: `` }
       };
       const modal = document.querySelector('#modal'), content = document.querySelector('#content'), title = document.querySelector('#modal-title');
