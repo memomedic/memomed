@@ -139,10 +139,10 @@ logout.addEventListener("click", () => {
   }
 
   #login button {
-    width: 5%;
-    padding: 1px;
-    border: 0;
-    border-radius: 1px;
+    width: 100%;
+    padding: 12px;
+    border: 12px;
+    border-radius: 9px;
     color: white;
     background: #0f766e;
     font: inherit;
@@ -160,7 +160,7 @@ logout.addEventListener("click", () => {
     <h1>Med</h1>
     <p></p>
     <input id="password" type="password" placeholder="" autofocus />
-    <button>-</button>
+    <button>Accéder</button>
     <p id="error"></p>
   </form>
 </div>
@@ -172,9 +172,10 @@ logout.addEventListener("click", () => {
       <input class="search" id="search" type="search" placeholder="Rechercher une trame…" aria-label="Rechercher une trame" autofocus />
 
       <!-- Pour créer une trame : duplique un bouton .card et ajoute son texte dans le script ci-dessous. -->
-      <section data-group><h2>Administratif</h2><div class="cards">
+      <section data-group><h2>Trames</h2><div class="cards">
         <button class="card" data-template="ObservU"><span class="icon">TXT</span><span><span class="label">Observation urgences</span><span class="detail">Observation médicale initiale</span></span></button>
         <button class="card" data-template="FHR"><span class="icon">TXT</span><span><span class="label">FHR</span><span class="detail">FHR service</span></span></button>
+        <button class="card" data-template="Biologie"><span class="icon">TXT</span><span><span class="label">Bio</span><span class="detail">Biologie</span></span></button>
       </div></section>
       <section data-group><h2>Clinique</h2><div class="cards">
         <button class="card" data-template="interrogatoire"><span class="icon">TXT</span><span><span class="label">Interrogatoire</span><span class="detail">Tout venant</span></span></button>
@@ -469,6 +470,20 @@ logout.addEventListener("click", () => {
 
               <h5>Aires ganglionnaires</h5>
               <p>Absence d’adénopathie cervicale, sus-claviculaire, axillaire ou inguinale palpable.</p>` },
+        Biologie: { title: 'Biologie', text: `
+         <h5>Biologie :</h5>
+          <p><strong>Ionogramme :</strong> Na+  mmol/L, K  mmol/L, Cl⁻  mmol/L, Bicarbonates  mmol/L, Ca2+  mmol/L</p>
+          <br>
+          <p><strong>Bilan rénal :</strong> Urée :  mmol/L, Créatinine   µmol/L, DFG estimé (CKD-EPI) :  mL/min/1,73 m²</p>
+          <br>
+          <p><strong>Bilan hépatique :</strong> ASAT :  UI/L, ALAT :   UI/L, GGT :  UI/L, PAL :   UI/L
+          <br>Bilirubine totale :  µmol/L, Bilirubine conjuguée :  µmol/L, Bilirubine libre :  µmol/L
+          <br>Albumine :   g/L, TP :  %, INR :</p>
+          <br>
+          <p><strong>NFS :</strong> Hémoglobine :  g/dL, VGM : fL, Leucocytes : G/L, PNN :  G/L, Lymphocytes :  G/L, Plaquettes : G/L, CRP : mg/L</p>
+
+
+        `},
         interrogatoire: { title: 'Interrogatoire', text: `<table class="tableau-medical">
                 <thead>
                   <tr>
