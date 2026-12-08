@@ -37,40 +37,40 @@
       .empty { display:none; text-align:center; color:var(--muted); }.hint { margin-top:45px; color:var(--muted); font-size:.85rem; }
       @media (max-width:560px) { main { padding-top:30px; } header { align-items:start; flex-direction:column; gap:14px; } }
     /* Cadres utilisables dans les fenêtres */
-.cadre {
-  margin: 16px 0;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--accent);
-  border-radius: 10px;
-  background: #f8fbfb;
-}
+      .cadre {
+        margin: 16px 0;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--accent);
+        border-radius: 10px;
+        background: #f8fbfb;
+      }
 
-.cadre h4 {
-  margin: 0 0 10px;
-  color: var(--accent);
-  font-size: 1rem;
-}
+      .cadre h4 {
+        margin: 0 0 10px;
+        color: var(--accent);
+        font-size: 1rem;
+      }
 
-.sous-cadre {
-  margin-top: 12px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--paper);
-}
+      .sous-cadre {
+        margin-top: 12px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--paper);
+      }
 
-.sous-cadre h5 {
-  margin: 0 0 7px;
-  color: var(--ink);
-  font-size: .9rem;
-  text-transform: none;
-}
+      .sous-cadre h5 {
+        margin: 0 0 7px;
+        color: var(--ink);
+        font-size: .9rem;
+        text-transform: none;
+      }
 
-.sous-cadre ul {
-  margin: 0;
-  padding-left: 20px;
-}
+      .sous-cadre ul {
+        margin: 0;
+        padding-left: 20px;
+      }
     </style>
 
     <script>
@@ -178,13 +178,13 @@ logout.addEventListener("click", () => {
       </div></section>
       <section data-group><h2>Clinique</h2><div class="cards">
         <button class="card" data-template="interrogatoire"><span class="icon">TXT</span><span><span class="label">Interrogatoire</span><span class="detail">Tout venant</span></span></button>
-        <button class="card" data-template="abdo"><span class="icon">TXT</span><span><span class="label">Douleur abdominale</span><span class="detail">Trame d’observation</span></span></button>
+        <button class="card" data-template="divers"><span class="icon">TXT</span><span><span class="label">Divers</span><span class="detail">Divers</span></span></button>
       </div></section>
       <section data-group><h2>Outils</h2><div class="cards">
         <a class="card" href="ECG.html"><span class="icon" aria-hidden="true">⚡</span><span><span class="label">ECG</span><span class="detail">Analyse</span></span></a>
       </div></section>
       <p class="empty" id="empty">Aucune trame ne correspond à cette recherche.</p>
-      <p class="hint">Les contenus ci-dessous sont des exemples à personnaliser selon tes pratiques et tes protocoles locaux.</p>
+      <p class="hint">Memomed</p>
     </main>
 
     <dialog id="modal">
@@ -306,7 +306,7 @@ logout.addEventListener("click", () => {
                   - Pas de variation récente du poids, pas de modification de la prise alimentaire et de l'appétit.<br>
                   - Pas de signe d'insuffisance hépato-cellulaire <br>
                   - BHA bien perçus.<br>
-                  - Dernières selles le …, d’aspect …
+                  - Dernières selles le …, d’aspect … <br>
                   - Pas de signe du bas appareil urinaire. Les urines sont claires, translucides et non odorantes. Pas de douleur à l'ébranlement des fosses lombaires. La palpation ne met pas en évidence de globe vésical.<br>
                 </p>
 <br>
@@ -611,7 +611,7 @@ Station au sol → durée au sol + témoin + escarres ?<br>
   background: #f8fafb;
 }
        </style>` },
-        abdo: { title: 'Divers', text: `
+        divers: { title: 'Divers', text: `
 
 <div class="cadre">
   <h4>Douleur</h4>
@@ -619,16 +619,16 @@ Station au sol → durée au sol + témoin + escarres ?<br>
   <div class="sous-cadre">
     <h5>MASTADRACS</h5>
     <ul>
-      <li>Mode évolutif et mode d'installation : brutal, rapidement progressif, évolution continue ou intermittente, aggravation progressive...
-IIntensité : EVA/EN
-SSiège : localisation anatomique
-TType : piqûre, brûlure, serrement, striction, décharge électrique, crampe
-IIrradiation ou douleur projetée
-DDurée : aiguë/subchronique/chronique
-RRythme : repas, diurne/nocturne, effort...
-AFacteurs Aggravants : position, effort...
-CFacteurs Calmants : position antalgique et prise médicamenteuse ?
-SSignes associés (vomissements...)
+      <li>Mode évolutif et mode d'installation : brutal, rapidement progressif, évolution continue ou intermittente, aggravation progressive...</li>
+      <li>Intensité : EVA/EN</li>
+      <li>Siège : localisation anatomique</li>
+      <li>Type : piqûre, brûlure, serrement, striction, décharge électrique, crampe</li>
+      <li>Irradiation ou douleur projetée</li>
+      <li>Durée : aiguë/subchronique/chronique</li>
+      <li>Rythme : repas, diurne/nocturne, effort...</li>
+      <li>Facteurs Aggravants : position, effort...</li>
+      <li>Facteurs Calmants : position antalgique et prise médicamenteuse ?</li>
+      <li>Signes associés (vomissements...)</li>
     </ul>
   </div>
 
@@ -639,7 +639,7 @@ SSignes associés (vomissements...)
           
   <h4>Evaluation motrice</h4>
           <ul>
-<li>Deltoïde : Abduction d'épaule > 90°</li>
+        <li>Deltoïde : Abduction d'épaule > 90°</li>
         <li>Supra-épineux : Abduction d'épaule 0-90°</li>
         <li>Infra épineux et petit rond : Rotation externe d'épaule</li>
         <li>Grand rond et subscapulaire : Adduction et rotation interne d'épaule</li>
@@ -670,7 +670,7 @@ SSignes associés (vomissements...)
 <div class="cadre">
   <h4>Reflexes</h4>
           <ul>
-<li>Achiléen S1</li>
+        <li>Achiléen S1</li>
         <li>Rotulien L4</li>
         <li>Bicipital C5</li>
         <li>Stylo-radial C6</li>
@@ -764,18 +764,62 @@ SSignes associés (vomissements...)
     </div>
   </div>
 
-Signes de choc
-Confusion
-Oligurie
-TRC > 3s (appuyez sur le genou du patient jusqu'à ce que votre ongle blanchisse, attendez 10 secondes, relâchez la pression et comptez)
-Polypnée
-Marbrures
-Hypotension et tachycardie
 
-        Signes d'hypercapnie : Sueurs, astérixis, céphalées, HTA, agitation/confusion
-Signes d'hypoxie : nausées, hyperventilation, tachycardie, troubles du comportement
+<div class="cadre">
+          
+  <h4>Hémodynamique</h4>
+          <ul>
+          <div class="sous-cadre">
+          <h5>Signes de choc</h4>
+          <ul>
+<li>Confusion</li>
+<li>Oligurie</li>
+<li>TRC > 3s</li>
+<li>Polypnée</li>
+<li>Marbrures</li>
+<li>Hypotension et tachycardie</li>
+          </ul>
+          </div>
+
+<div class="sous-cadre">
+          <h5>Signes d'hypercapnie</h4>
+          <ul>
+<li>Sueurs</li>
+<li>Astérixis</li>
+<li>Céphalées > 3s</li>
+<li>HTA</li>
+<li>Arbragitation/confusionures</li>
+          </ul>
+          </div>
+        
+        <div class="sous-cadre">
+          <h5>Signes d'hypoxie</h4>
+          <ul>
+<li>Nausées</li>
+<li>Hyperventilation</li>
+<li>Tachycardie > 3s</li>
+<li>Troubles du comportement</li>
+          </ul>
+          </div>
 
 
+</div>
+
+<div class="cadre">
+          
+  <h4>Cotation MRC</h4>
+
+<ul> 
+<li>
+0 : aucune contraction</li>
+<li>1 : contraction sans mouvement</li>
+<li>2 : mouvement sans pesanteur</li>
+<li>3 : contre la pesanteur</li>
+<li>4 : contre résistance</li>
+<li>5 : force normale</li>
+
+</ul>
+          <div>
 
 
       ` }
