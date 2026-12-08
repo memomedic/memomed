@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mémomed · Analyse ECG</title>
+<meta name="claude:search" content="Outil d’aide à la rédaction de l’interprétation d’un ECG : fréquence, rythme, axe, conduction, QT corrigé, hypertrophie, territoires d’ischémie. Génère un texte type à copier dans le dossier. Interface mobile avec mode sombre.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f1f5f4;--card:#fffefa;--tx:#16222b;--mut:#64727c;--line:#dce5e6;--ac:#0f766e;--soft:#e4f3f1;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f171a;--card:#17222a;--tx:#e6eeee;--mut:#8fa0a8;--line:#27363f;--ac:#4cc3b8;--soft:#143a38;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f171a;--card:#17222a;--tx:#e6eeee;--mut:#8fa0a8;--line:#27363f;--ac:#4cc3b8;--soft:#143a38;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:18px 16px 130px}
+h1{margin:0;font-size:1.45rem}.sub{margin:4px 0 8px;color:var(--mut);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+h2{font-size:.95rem;margin:0 0 8px;color:var(--ac)}
+.q{font-size:.8rem;color:var(--mut);margin:10px 0 4px}
+.ch{display:flex;flex-wrap:wrap;gap:6px}
+.ch button{border:1px solid var(--line);background:transparent;color:var(--tx);padding:6px 12px;border-radius:99px;font:inherit;font-size:.86rem;cursor:pointer}
+.ch button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+label{font-size:.78rem;color:var(--mut);display:block}
+input,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx);font:inherit}
+input:focus,textarea:focus{outline:2px solid var(--ac);border-color:transparent}
+.res{font-size:.88rem;color:var(--ac);margin-top:6px;min-height:1.3em}
+.hide{display:none}
+pre{white-space:pre-wrap;word-wrap:break-word;background:var(--soft);border-radius:12px;padding:14px;font:.88rem/1.55 ui-monospace,Menlo,Consolas,monospace;margin:0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+.bar .in{max-width:720px;margin:0 auto;display:flex;gap:8px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--tx);padding:12px 14px;border-radius:12px;font:inherit;font-weight:600;cursor:pointer}
+.btn.p{flex:1;background:var(--ac);border-color:var(--ac);color:#fff}
+.note{font-size:.78rem;color:var(--mut);margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>⚡ Analyse ECG</h1>
+<p class="sub">Remplis ce que tu as lu : le texte type se construit tout seul. Sans saisie, il part d’un ECG normal.</p>
+<div id="form"></div>
+<div class="card"><h2>Texte type</h2><pre id="out"></pre>
+<textarea id="rem" rows="2" placeholder="Remarques libres (ajoutées à la fin)" style="margin-top:8px"></textarea></div>
+<p class="note">Aide à la rédaction : seuils usuels, à confronter à ton référentiel et à ta lecture du tracé.</p>
+</div>
+<div class="bar"><div class="in"><button class="btn" id="reset">Réinitialiser</button><button class="btn" id="theme">◐</button><button class="btn p" id="copy">Copier le texte</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const C=(id,o,m)=>`<div class="ch" data-g="${id}" data-m="${m?1:0}">${o.map(x=>`<button type="button" data-o="${x}">${x}</button>`).join('')}</div>`;
+const N=(id,l)=>`<div><label>${l}</label><input data-n="${id}" inputmode="decimal" autocomplete="off"></div>`;
+const Q=t=>`<div class="q">${t}</div>`;
+const DIV={'Péricardite':['Sus-décalage ST concave diffus','Pas de miroir','Sous-décalage de PQ','Microvoltage','Alternance électrique'],
+'Embolie pulmonaire':['Aspect S1Q3','Bloc de branche droit','Ondes T négatives V1–V3'],
+'Hypokaliémie':['Aplatissement des ondes T','Onde U','Sous-décalage ST diffus','QTc long'],
+'Hyperkaliémie':['Ondes T amples, pointues, symétriques','Allongement du PR','Élargissement des QRS'],
+'Hypercalcémie':['QTc court','Aplatissement des ondes T','PR allongé']};
+const DER=['V1','V2','V3','V4','V5','V6','D1','D2','D3','aVF','aVR','aVL','V3R','V4R','V7','V8','V9'];
+const TER=[['septal',['V1','V2']],['antérieur',['V3','V4']],['latéral bas',['V5','V6']],['latéral haut',['D1','aVL']],['inférieur',['D2','D3','aVF']],['postérieur',['V7','V8','V9']],['ventricule droit',['V3R','V4R']]];
+$('form').innerHTML=
+`<div class="card"><h2>Fréquence et rythme</h2><div class="g">${N('fc','FC (bpm)')}</div>${Q('Fréquence')}${C('fc',['Normale','Tachycardie','Bradycardie'])}
+${Q('Régularité')}${C('reg',['Régulier','Irrégulier'])}${Q('Origine')}${C('sin',['Sinusal','Non sinusal'])}
+${Q('Trouble du rythme')}${C('tr',['Fibrillation atriale','Flutter','Tachycardie jonctionnelle','Extrasystoles','Tachycardie ventriculaire'],1)}</div>
+<div class="card"><h2>Axe du QRS</h2><div class="g"><div>${Q('D1')}${C('d1',['+','−'])}</div><div>${Q('aVF')}${C('avf',['+','−'])}</div><div>${Q('D2')}${C('d2',['+','−'])}</div></div><div class="res" id="axe"></div></div>
+<div class="card"><h2>Conduction</h2><div class="g">${N('pr','PR (ms)')}${N('qrs','QRS (ms)')}</div>${Q('Conduction auriculo-ventriculaire')}${C('av',['Normale','BAV 1','BAV 2 Mobitz 1','BAV 2 Mobitz 2','BAV 2:1','BAV 3'])}
+${Q('QRS')}${C('qr',['Normal','Bloc incomplet','Bloc complet'])}<div id="sd" class="hide">${Q('Côté')}${C('side',['Droit','Gauche'])}</div>
+${Q('Autres')}${C('qx',['Hémibloc antérieur','Hémibloc postérieur','Microvoltage','Alternance électrique'],1)}</div>
+<div class="card"><h2>QT</h2><div class="g">${N('qt','QT mesuré (ms)')}</div>${Q('Sexe')}${C('sex',['Homme','Femme'])}<div class="res" id="qtc"></div></div>
+<div class="card"><h2>Hypertrophie</h2><div class="g">${N('pd','Durée P (ms)')}${N('pa','Amplitude P (mm)')}${N('sv1','SV1 (mm)')}${N('rv5','RV5 (mm)')}</div><div class="res" id="hyp"></div></div>
+<div class="card"><h2>Ischémie</h2>${C('is',['Onde Q de nécrose','Ondes T négatives','Sous-décalage ST en miroir','Sus-décalage ST convexe'],1)}${Q('Dérivations')}${C('der',DER,1)}<div class="res" id="ter"></div></div>
+<div class="card"><h2>Divers</h2>${C('div',Object.keys(DIV),1)}${Object.entries(DIV).map(([k,v])=>`<div class="hide" id="sg-${k}">${Q('Signes : '+k)}${C('sg-'+k,v,1)}</div>`).join('')}</div>`;
+const s={},n={};
+const L=id=>s[id]||[];
+function axe(){const{d1,avf,d2}=s;if(!d1||!avf)return'';
+if(d1==='+'&&avf==='+')return'normal (0° à +90°)';
+if(d1==='+')return!d2?'D2 à renseigner':d2==='+'?'normal (0° à −30°)':'dévié à gauche (< −30°)';
+return avf==='+'?'dévié à droite (> +90°)':'indéterminé (déviation extrême)'}
+function qtc(){const bpm=+n.fc,qt=+n.qt;if(!bpm||!qt)return'';const v=Math.round(qt/Math.sqrt(60/bpm));
+const lim=s.sex==='Femme'?460:450;let t='QTc (Bazett) '+v+' ms';
+if(s.sex)t+=v>lim?' : allongé':v<340?' : court':' : normal';return t}
+function hyp(){const o=[];if(+n.pd)o.push(+n.pd>120?'durée de P '+n.pd+' ms : HAG probable':'durée de P normale');
+if(+n.pa)o.push(+n.pa>2.5?'amplitude de P '+n.pa+' mm : HAD probable':'amplitude de P normale');
+if(+n.sv1&&+n.rv5){const k=+n.sv1+ +n.rv5;o.push('Sokolow '+k+' mm'+(k>35?' : HVG':' : pas d’HVG'))}return o.join(' ; ')}
+function ter(){const d=L('der');if(!d.length)return'';let r=TER.filter(t=>t[1].every(x=>d.includes(x))).map(t=>t[0]);
+if(['septal','antérieur','latéral bas'].every(x=>r.includes(x)))r=['antérieur étendu',...r.filter(x=>!['septal','antérieur','latéral bas'].includes(x))];
+else if(['septal','antérieur'].every(x=>r.includes(x)))r=['antéro-septal',...r.filter(x=>!['septal','antérieur'].includes(x))];
+return r.length?'Territoire : '+r.join(' + '):'Dérivations isolées sans territoire complet'}
+function text(){const t=[];const bpm=+n.fc;
+const fc=s.fc||(bpm?(bpm>100?'Tachycardie':bpm<60?'Bradycardie':'Normale'):'');
+const ry=[s.reg,s.sin==='Non sinusal'?'non sinusal':s.sin?'sinusal':'',...L('tr')].filter(Boolean).join(', ');
+t.push('Rythme : '+[(ry||'régulier et sinusal').toLowerCase(),fc?'fréquence '+fc.toLowerCase()+(bpm?' à '+bpm+'/min':''):''].filter(Boolean).join(' ; '));
+const ax=axe()||(s.d1||s.avf||s.d2?'':'normal');if(ax)t.push('Axe du QRS : '+ax);
+const pr=[s.av?s.av:'',n.pr?'PR '+n.pr+' ms':''].filter(Boolean).join(' ; ');if(pr)t.push('Conduction : '+pr);
+const q=[s.qr?(s.qr==='Normal'?'QRS fins':'bloc de branche '+(s.side?s.side.toLowerCase()+' ':'')+s.qr.replace('Bloc ','')):'',n.qrs?'QRS '+n.qrs+' ms':'',...L('qx')].filter(Boolean).join(' ; ');
+if(q)t.push('QRS : '+q);if(!pr&&!q)t.push('Conduction : pas de trouble de la conduction');
+if(qtc())t.push(qtc());t.push('Hypertrophie : '+(hyp()||'pas d’hypertrophie auriculaire ni ventriculaire'));
+if(L('is').length||L('der').length)t.push('Ischémie : '+[L('is').join(', '),L('der').length?'en '+L('der').join(', '):'',ter()].filter(Boolean).join(' ; '));else t.push('Repolarisation : pas de trouble de la repolarisation');
+L('div').forEach(k=>t.push(k+(L('sg-'+k).length?' : '+L('sg-'+k).join(', '):'')));
+if($('rem').value.trim())t.push($('rem').value.trim());
+return t.length?'ECG :\n- '+t.join('\n- '):'Renseigne les champs ci-dessus.'}
+function upd(){$('axe').textContent=axe();$('qtc').textContent=qtc();$('hyp').textContent=hyp();$('ter').textContent=ter();
+$('sd').classList.toggle('hide',!(s.qr&&s.qr!=='Normal'));
+Object.keys(DIV).forEach(k=>$('sg-'+k).classList.toggle('hide',!L('div').includes(k)));
+$('out').textContent=text()}
+$('form').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=b.parentNode,id=g.dataset.g,o=b.dataset.o;
+if(g.dataset.m==='1'){s[id]=L(id).includes(o)?L(id).filter(x=>x!==o):[...L(id),o]}else{s[id]=s[id]===o?'':o}
+g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',[].concat(s[id]||[]).includes(x.dataset.o)));upd()};
+$('form').oninput=e=>{if(e.target.dataset.n){n[e.target.dataset.n]=e.target.value.replace(',','.');upd()}};
+$('rem').oninput=upd;
+$('reset').onclick=()=>{Object.keys(s).forEach(k=>delete s[k]);Object.keys(n).forEach(k=>delete n[k]);document.querySelectorAll('.ch button.on').forEach(x=>x.classList.remove('on'));document.querySelectorAll('input[data-n]').forEach(x=>x.value='');$('rem').value='';upd()};
+$('theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=getComputedStyle(r).colorScheme==='dark'?'light':'dark'};
+$('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText(text());b.textContent='Copié ✔'}catch(e){const r=document.createRange();r.selectNodeContents($('out'));const w=getSelection();w.removeAllRanges();w.addRange(r);b.textContent='Sélectionné : copie manuelle'}setTimeout(()=>b.textContent='Copier le texte',1600)};
+upd();
+</script>
+</body>
+</html>
