@@ -21,6 +21,7 @@
       .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; }
       .card { width:100%; display:flex; align-items:center; gap:13px; min-height:78px; padding:14px; border:1px solid var(--line); border-radius:13px; background:var(--paper); color:inherit; text-align:left; font:inherit; cursor:pointer; }
       .card:hover,.card:focus-visible { transform:translateY(-2px); border-color:#8bc6c1; outline:none; }
+      a.card { text-decoration: none; }
       .icon { width:36px; height:42px; display:grid; place-items:center; flex:0 0 auto; border-radius:8px; color:var(--accent); background:var(--soft); font-weight:800; font-size:.75rem; }
       .label { display:block; font-weight:700; }.detail { display:block; margin-top:2px; color:var(--muted); font-size:.86rem; }
       h5 {margin:15px 0 0px; color:var(--muted); font-size:1.3rem;text-transform:uppercase; }
@@ -29,12 +30,47 @@
       .modal-head { display:flex; justify-content:space-between; gap:16px; align-items:center; padding:20px 22px 14px; border-bottom:1px solid var(--line); }
       .modal-head h3 { margin:0; font-size:1.25rem; }.close { border:0; background:transparent; color:var(--muted); font-size:1.7rem; cursor:pointer; }
       .content { min-height:310px; padding:20px 22px; color:var(--ink); background:var(--paper); white-space:normal; }
-      .content h4 { margin:0 0 16px; color:var(--accent); font-size:1.05rem; }
+      .content h4 { margin:16px 0 0px; color:var(--accent); font-size:1.05rem; }
       .content p { margin:0 0 3px; }.content ul { margin:0 0 15px; padding-left:22px; }.content li { margin:5px 0; }
       .content strong { color:#0d4f4a; }.content .note { padding:11px 13px; border-left:3px solid var(--accent); border-radius:0 8px 8px 0; background:var(--soft); }
       .actions { display:flex; justify-content:flex-end; padding:14px 22px 20px; }.copy { padding:10px 15px; border:0; border-radius:9px; color:white; background:var(--accent); font:inherit; font-weight:700; cursor:pointer; }
       .empty { display:none; text-align:center; color:var(--muted); }.hint { margin-top:45px; color:var(--muted); font-size:.85rem; }
       @media (max-width:560px) { main { padding-top:30px; } header { align-items:start; flex-direction:column; gap:14px; } }
+    /* Cadres utilisables dans les fenêtres */
+.cadre {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  background: #f8fbfb;
+}
+
+.cadre h4 {
+  margin: 0 0 10px;
+  color: var(--accent);
+  font-size: 1rem;
+}
+
+.sous-cadre {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+.sous-cadre h5 {
+  margin: 0 0 7px;
+  color: var(--ink);
+  font-size: .9rem;
+  text-transform: none;
+}
+
+.sous-cadre ul {
+  margin: 0;
+  padding-left: 20px;
+}
     </style>
 
     <script>
@@ -144,6 +180,9 @@ logout.addEventListener("click", () => {
         <button class="card" data-template="interrogatoire"><span class="icon">TXT</span><span><span class="label">Interrogatoire</span><span class="detail">Tout venant</span></span></button>
         <button class="card" data-template="abdo"><span class="icon">TXT</span><span><span class="label">Douleur abdominale</span><span class="detail">Trame d’observation</span></span></button>
       </div></section>
+      <section data-group><h2>Outils</h2><div class="cards">
+        <a class="card" href="ECG.html"><span class="icon" aria-hidden="true">⚡</span><span><span class="label">ECG</span><span class="detail">Analyse</span></span></a>
+      </div></section>
       <p class="empty" id="empty">Aucune trame ne correspond à cette recherche.</p>
       <p class="hint">Les contenus ci-dessous sont des exemples à personnaliser selon tes pratiques et tes protocoles locaux.</p>
     </main>
@@ -158,13 +197,13 @@ logout.addEventListener("click", () => {
       // Tu peux utiliser <h4>, <strong>, <p>, <ul><li> et <div class="note"> dans chaque texte.
       const templates = {
         ObservU: { title: 'Observation médicale aux urgences', text: `<section>
-                <h3>Motif de consultation</h3>
+                <h4>Motif de consultation :</h4>
                 <p></p>
 
-                <h3>MT</h3>
+                <h4>Médecin traitant, spécialistes :</h4>
                 <p></p>
 
-                <h3>Antécédents</h3>
+                <h4>Antécédents :</h4>
                 <p>
                   - Médicaux :<br>
                   - Chirurgicaux :<br>
@@ -172,20 +211,20 @@ logout.addEventListener("click", () => {
                   - Familiaux :
                 </p>
 
-                <h3>Traitements</h3>
+                <h4>Traitements :</h4>
                 <p></p>
 
-                <h3>Allergies</h3>
+                <h4>Allergies :</h4>
                 <p></p>
 
-                <h3>Toxiques</h3>
+                <h4>Toxiques :</h4>
                 <p>
-                  - OH<br>
-                  - Tabac<br>
-                  - Stupéfiants
+                  - OH : <br>
+                  - Tabac : <br>
+                  - Stupéfiants : 
                 </p>
 
-                <h3>Mode de vie</h3>
+                <h4>Mode de vie</h4>
                 <p>
                   - Travail :<br>
                   - Lieu de vie :<br>
@@ -196,79 +235,101 @@ logout.addEventListener("click", () => {
                   - Réalisation des AVQ : toilette, repas, courses, traitement, canne, déambulateur, fauteuil…
                 </p>
 
-                <h3>Histoire de la maladie</h3>
+                <h4>Histoire de la maladie</h4>
                 <p>
                   - Début :<br>
                   &nbsp;&nbsp;- Depuis quand<br>
-                  &nbsp;&nbsp;- Installation brutale ou progressive
+                  &nbsp;&nbsp;- Installation brutale ou progressive<br>
+                  - Douleur : <br>
+                  &nbsp;&nbsp;- Localisation <br>
+                  &nbsp;&nbsp;- Intensité : EN<br>
+                  &nbsp;&nbsp;- Type :<br>
+                  &nbsp;&nbsp;- Horaire :<br>
+                  &nbsp;&nbsp;- Irradiation : <br>
+                  &nbsp;&nbsp;- Signes associés :<br>
+                  &nbsp;&nbsp;- Soulagement, aggravation :<br>
+                  &nbsp;&nbsp;- Évolution :<br>
+                  &nbsp;&nbsp;- Traitements pris :<br>
                 </p>
 
-                <p><em>(LITHIASE)</em></p>
-
+                <h4>Examen clinique :</h4>
+<p>
+                <p><u>État général :</p></u>
+                Poids :<br>
+                Taille :<br>
+                Asthénie ?<br>
+                Anorexie ?<br>
+                Amaigrissement ?
+</p>
+        <br>
+                <p><u>Paramètres hémodynamiques et vitaux</p></u>
                 <p>
-                  - Localisation<br>
-                  - Intensité<br>
-                  - Type<br>
-                  - Horaire<br>
-                  - Irradiation<br>
-                  - Associés (signes)<br>
-                  - Soulagement / aggravation<br>
-                  - Évolution
+                  - Glasgow :<br>
+                  - PA : mmHg<br>
+                  - FC : bpm<br>
+                  - SpO2 : %<br>
+                  - T°C : °C<br>
+                  - EN :
                 </p>
-
-                <h3>Examen clinique</h3>
-
-                <h4>Paramètres hémodynamiques et vitaux</h4>
-                <p>
-                  - GS<br>
-                  - PA<br>
-                  - FC<br>
-                  - FR / SpO2<br>
-                  - T°C<br>
-                  - EN
-                </p>
-
-                <h4>Sur le plan psychique et cognitif</h4>
+<br>
+                <p><u>Sur le plan psychique et cognitif</p></u>
                 <p>
                   - Patient calme, coopérant. Humeur stable. Discours cohérent.<br>
                   - Vigilant et orienté dans le temps et l’espace.
                 </p>
-
-                <h4>Sur le plan cardio-vasculaire</h4>
+<br>
+                <p><u>Sur le plan cardio-vasculaire</p></u>
                 <p>
+                  - Signes fonctionnels cardiaques : <em>Douleur thoracique / Lipothymie et syncope / Palpitations / Dyspnée / Hépatalgie au repos et à l'effort </em> <br>
+                  - Signes fonctionnels vasculaires : <em>Douleur et lourdeur des membres / Claudication / Céphalées, acouphènes, épistaxis / Angor fonctionnel / Flou visuel </em><br>
                   - Bruits du cœur réguliers sans souffle perçu.<br>
-                  - Pas de marbrures, TRC &lt; 3 secondes.<br>
-                  - Pas d’OMI, mollets souples et indolores.
+                  - Pas de marbrure, TRC <3 secondes.<br>
+                  - Pas d’OMI, mollets souples et indolores, pas de signe d'insuffisance veineuse ni de thrombose veineuse profonde.
                 </p>
-
-                <h4>Sur le plan pulmonaire</h4>
+<br>
+                <p><u>Sur le plan pulmonaire</p></u>
                 <p>
-                  - Eupnéique en AA, SpO2 %<br>
+                  - Pas d'expectoration ni d'hémoptysie.<br>
+                  - Pas de toux. <br>
+                  - Eupnéique/Dyspnéique en air ambiant, SpO2 %<br>
                   - Murmure vésiculaire clair et symétrique.<br>
+                  - Pas de signe d'hypercapnie ou d'hypoxie.<br>
                   - Pas de signe de lutte respiratoire.
                 </p>
-
-                <h4>Sur le plan uro-digestif</h4>
+<br>
+                <p><u>Sur le plan uro-digestif</p></u>
                 <p>
-                  - Abdomen souple et dépressible, pas de défense, pas de contracture.<br>
-                  - Pas d’hépatomégalie ni de splénomégalie palpée.<br>
-                  - Pas de signes fonctionnels urinaires.<br>
+                  - État dentaire et buccal normaux.<br>
+                  - Abdomen souple et dépressible, pas de douleur, pas de signe d'irritation péritonéale.<br>
+                  - Pas de masse palpée. <br>
+                  - Pas d’hépatomégalie ni de splénomégalie.<br>
+                  - Pas de variation récente du poids, pas de modification de la prise alimentaire et de l'appétit.<br>
+                  - Pas de signe d'insuffisance hépato-cellulaire <br>
                   - BHA bien perçus.<br>
                   - Dernières selles le …, d’aspect …
+                  - Pas de signe du bas appareil urinaire. Les urines sont claires, translucides et non odorantes. Pas de douleur à l'ébranlement des fosses lombaires. La palpation ne met pas en évidence de globe vésical.<br>
                 </p>
-
-                <h4>Sur le plan neurologique</h4>
+<br>
+                <p><u>Sur le plan neurologique :</p></u>
                 <p>
                   - GS 15, orienté(e) dans le temps et dans l’espace.<br>
-                  - Pas de trouble de la marche.<br>
-                  - Pas de déficit sensitivo-moteur objectivé.<br>
-                  - Pas d’anomalie des paires crâniennes.
+                  - Pas de trouble de la marche, de la station debout et de l'équilibre.<br>
+                  - Manœuvres de Barré et de Mingazzini tenues et symétriques.<br>
+                  - Pas de déficit sensitivo-moteur aux membres supérieurs et aux membres inférieurs.<br>
+                  - Pas d'anomalie des ROT.<br>
+                  - Pas d’anomalie des paires crâniennes.<br>
+                  - Pas de trouble des fonctions cognitives.<br>
+                  - Pas de syndrome pyramidal, extra-pyramidal, cérébelleux et méningé.
                 </p>
-
-                <h4>Sur le plan cutané</h4>
+<br>
+                <p><u>Sur le plan cutané :</p></u>
                 <p></p>
 
-                <h3>Conclusion et proposition de prise en charge</h3>
+                <h4>Au niveau biologique :</h4>
+
+                <h4>Au niveau des examens paracliniques :</h4>
+
+                <h4>Conclusion et proposition de prise en charge</h4>
                 <p></p>
                 </section>` },
         FHR: { title: 'FHR', text: `<h5>État général</h5>
@@ -550,7 +611,174 @@ Station au sol → durée au sol + témoin + escarres ?<br>
   background: #f8fafb;
 }
        </style>` },
-        abdo: { title: 'TEST', text: `` }
+        abdo: { title: 'Divers', text: `
+
+<div class="cadre">
+  <h4>Douleur</h4>
+
+  <div class="sous-cadre">
+    <h5>MASTADRACS</h5>
+    <ul>
+      <li>Mode évolutif et mode d'installation : brutal, rapidement progressif, évolution continue ou intermittente, aggravation progressive...
+IIntensité : EVA/EN
+SSiège : localisation anatomique
+TType : piqûre, brûlure, serrement, striction, décharge électrique, crampe
+IIrradiation ou douleur projetée
+DDurée : aiguë/subchronique/chronique
+RRythme : repas, diurne/nocturne, effort...
+AFacteurs Aggravants : position, effort...
+CFacteurs Calmants : position antalgique et prise médicamenteuse ?
+SSignes associés (vomissements...)
+    </ul>
+  </div>
+
+</div>
+
+        
+<div class="cadre">
+          
+  <h4>Evaluation motrice</h4>
+          <ul>
+<li>Deltoïde : Abduction d'épaule > 90°</li>
+        <li>Supra-épineux : Abduction d'épaule 0-90°</li>
+        <li>Infra épineux et petit rond : Rotation externe d'épaule</li>
+        <li>Grand rond et subscapulaire : Adduction et rotation interne d'épaule</li>
+        <li>Biceps brachial : Flexion de coude en supination</li>
+        <li>Brachio-radial : Flexion de coude en position neutre</li>
+        <li>Triceps : Extension de coude</li>
+        <li>Extenseurs radiaux : Extension du poignet</li>
+        <li>Fléchisseurs du carpe : Flexion du poignet</li>
+        <li>Interosseux : Écartement et rapprochement des doigts</li>
+        <li>Pince pouce index</li>   
+<br>
+        <li>Psoas iliaque : Flexion de hanche</li>
+        <li>Moyen fessier : Abduction de hanche</li>
+        <li>Grand fessier : Extension de hanche</li>
+        <li>Quadriceps : Extension de genoux</li>
+        <li>Ischio-jambiers et biceps fémoral : Flexion de genoux</li>
+        <li>Adducteurs : Adduction de hanche</li>
+        <li>Tibial antérieur : Dorsiflexion de cheville</li>
+        <li>Fibulaires : Éversion plantaire</li>
+        <li>Tibial postérieur : Inversion plantaire</li>
+        <li>Triceps sural : Extension de cheville</li>
+        <li>Extenseur des orteils</li>
+        <li>Fléchisseur des orteils</li>    
+
+        </ul> 
+  </div>
+
+<div class="cadre">
+  <h4>Reflexes</h4>
+          <ul>
+<li>Achiléen S1</li>
+        <li>Rotulien L4</li>
+        <li>Bicipital C5</li>
+        <li>Stylo-radial C6</li>
+        <li>Tricipital C7</li>
+        <li>Cubito-pronateur C8</li>
+
+          <br>
+
+          <li>Réflexe fronto-orbiculaire : fermeture des paupières après percussion de la glabelle. </li>
+        <li>Réflexe oculocéphalique vertical : mouvement conjugué des yeux dans le sens vertical, en réponse à la flexion/extension de la tête</li>
+        <li>Réflexe photomoteur : constriction pupillaire en réponse à une stimulation lumineuse.  </li>
+        <li>Réflexe oculocéphalique horizontal : mouvement conjugué des yeux dans le sens horizontal, en réponse à une rotation de la tête. </li>
+        <li>Réflexe oculocardiaque : diminution de la fréquence cardiaque lors de la compression des globes oculaires. </li>
+        <li>Réflexe cornéen : clignement des paupières en réponse à une stimulation de la cornée.  </li>
+    <li>Réflexe de toux : réaction de toux à la stimulation des voies respiratoires, par exemple lors de l'aspiration trachéale.  </li>
+</ul>
+</div>
+
+<div class="cadre">
+  <h4>Sensibilité</h4>
+      <ul>
+        <li>Spino-thalamique = extra lemniscale : tubes chaud/froid, tact protopathique</li>
+      </ul>
+      <ul>
+        <li>Lemniscale :</li>
+        <ul><li>Superficielle : tact épicritique (distinction entre deux points rapprochés)</li>
+        <li>Profonde ou proprioceptive : sens de position du gros orteil (SPGO), épreuve talon genou, préhension aveugle du pouce, sens vibratoire (pallesthésie)
+
+      </ul>
+</ul>
+</div>
+
+
+
+      <div class="cadre">
+      <ul>
+        <li><strong>I (Olfactif)</strong> : Anosmie ?</li>
+        <li><strong>II (Optique)</strong> : Acuité visuelle, vision des couleurs, champs visuel (HB, HLH D/G, QLH D/G)</li>
+        
+        <li><strong>III (Oculomoteur), IV (Pathétique), VI (Abducens)</strong> :
+          <ul>
+            <li>Oculomotricité extrinsèque : ophtalmoplégie ? Strabisme ? Paralysie de la latéralité/verticalité ?</li>
+            <li>Volontaire : Sans poursuite oculaire</li>
+            <li>Automatique : Avec poursuite oculaire, nystagmus ?</li>
+            <li>Réflexe oculo-céphalogyre</li>
+            <li>Étude de la convergence (réflexe d'accommodation convergence)</li>
+            <li>Oculomotricité intrinsèque : recherche d'une anisocorie et du réflexe photomoteur</li>
+            <li>Diplopie centrale ou périphérique</li>
+          </ul>
+          
+
+        
+        <li><strong>V (Trijumeau)</strong> :
+          <ul class="sub-list">
+            <li>Fonction motrice : Ouverture et fermeture de la mâchoire et diduction</li>
+            <li>Fonction sensitive : V1, V2, V3</li>
+          </ul>
+        </li>
+        
+        <li><strong>VII (Facial)</strong> :
+          <ul class="sub-list">
+            <li>Fonction motrice : recherche de paralysie faciale</li>
+            <li>Territoire supérieur : effacement des rides du front, occlusion palpébrale</li>
+            <li>Territoire inférieur : pli naso-génien, déviation de la bouche</li>
+            <li>Fonction sensitive : goût sur les 2/3 antérieur de la langue, sécrétions lacrymales</li>
+          </ul>
+        </li>
+        
+        <li><strong>VIII (Cochléo-vestibulaire)</strong> :
+          <ul class="sub-list">
+            <li>Atteinte auditive : bruit de frottement pouce index, test de Weber et de Rinne</li>
+            <li>Atteinte vestibulaire : nystagmus, manœuvre de Romberg, marche aveugle</li>
+          </ul>
+        </li>
+        
+        <li><strong>IX (Glosso-pharyngien), X (Vague), XI (Branche bulbaire)</strong> :
+          <ul class="sub-list">
+            <li>Déglutition : fausses routes ?</li>
+            <li>Réflexe nauséeux</li>
+            <li>Motricité du voile du palais et du pharynx</li>
+            <li>Recherche d'une dysphonie</li>
+            <li>Gustation : 1/3 postérieur de la langue</li>
+          </ul>
+        </li>
+        
+        <li><strong>XI (Branche spinale)</strong> : Élévation contrariée des épaules, rotation contrariée du cou</li>
+        
+        <li><strong>XII (Hypoglosse)</strong> : Tirage de langue</li>
+      </ul>
+      </ul>
+    </div>
+  </div>
+
+Signes de choc
+Confusion
+Oligurie
+TRC > 3s (appuyez sur le genou du patient jusqu'à ce que votre ongle blanchisse, attendez 10 secondes, relâchez la pression et comptez)
+Polypnée
+Marbrures
+Hypotension et tachycardie
+
+        Signes d'hypercapnie : Sueurs, astérixis, céphalées, HTA, agitation/confusion
+Signes d'hypoxie : nausées, hyperventilation, tachycardie, troubles du comportement
+
+
+
+
+      ` }
       };
       const modal = document.querySelector('#modal'), content = document.querySelector('#content'), title = document.querySelector('#modal-title');
       document.querySelectorAll('.card').forEach(card => card.addEventListener('click', () => { const item = templates[card.dataset.template]; title.textContent = item.title; content.innerHTML = item.text; modal.showModal(); }));

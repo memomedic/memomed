@@ -2,8 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Mémomed · Analyse ECG</title>
-<meta name="claude:search" content="Outil d’aide à la rédaction de l’interprétation d’un ECG : fréquence, rythme, axe, conduction, QT corrigé, hypertrophie, territoires d’ischémie. Génère un texte type à copier dans le dossier. Interface mobile avec mode sombre.">
+<title>ECG</title>
+<meta name="ecg" content=".">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f1f5f4;--card:#fffefa;--tx:#16222b;--mut:#64727c;--line:#dce5e6;--ac:#0f766e;--soft:#e4f3f1;color-scheme:light;
@@ -37,14 +37,14 @@ pre{white-space:pre-wrap;word-wrap:break-word;background:var(--soft);border-radi
 </head>
 <body>
 <div class="wrap">
-<h1>⚡ Analyse ECG</h1>
-<p class="sub">Remplis ce que tu as lu : le texte type se construit tout seul. Sans saisie, il part d’un ECG normal.</p>
+<h1>ECG</h1>
+<p class="sub"></p>
 <div id="form"></div>
 <div class="card"><h2>Texte type</h2><pre id="out"></pre>
-<textarea id="rem" rows="2" placeholder="Remarques libres (ajoutées à la fin)" style="margin-top:8px"></textarea></div>
-<p class="note">Aide à la rédaction : seuils usuels, à confronter à ton référentiel et à ta lecture du tracé.</p>
+<textarea id="rem" rows="2" placeholder="Autres" style="margin-top:8px"></textarea></div>
+<p class="note">ECG</p>
 </div>
-<div class="bar"><div class="in"><button class="btn" id="reset">Réinitialiser</button><button class="btn" id="theme">◐</button><button class="btn p" id="copy">Copier le texte</button></div></div>
+<div class="bar"><div class="in"><button class="btn" id="reset">Réinitialiser</button><button class="btn p" id="copy">Copier le texte</button></div></div>
 <script>
 const $=id=>document.getElementById(id);
 const C=(id,o,m)=>`<div class="ch" data-g="${id}" data-m="${m?1:0}">${o.map(x=>`<button type="button" data-o="${x}">${x}</button>`).join('')}</div>`;
