@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mémomed · Scores et rappels</title>
+<meta name="claude:search" content="Scores, échelles et rappels de médecine classés par matière : urgences, neurologie, cardio-pneumo, néphrologie, douleur et opioïdes, gériatrie, addictologie. Interface mobile claire.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f1f5f4;--card:#fffefa;--tx:#16222b;--mut:#64727c;--line:#dce5e6;--ac:#0f766e;--soft:#e4f3f1;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 170px}
+h1{margin:0 0 10px;font-size:1.45rem}
+.cats,.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.cats{padding:2px 0 8px}.tabs{padding:0 0 10px}
+.cat{flex:none;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--mut);padding:6px 4px;margin-right:8px;font:inherit;font-weight:600;cursor:pointer}
+.cat.on{color:var(--ac);border-color:var(--ac)}
+.tab{flex:none;border:1px solid var(--line);background:var(--card);color:var(--tx);padding:6px 13px;border-radius:99px;font:inherit;font-size:.86rem;cursor:pointer}
+.tab.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+h2{font-size:.9rem;margin:0 0 8px;color:var(--ac)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:transparent;color:var(--tx);padding:9px 12px;border-radius:10px;font:inherit;font-size:.9rem;margin:5px 0;cursor:pointer}
+.row.on{background:var(--soft);border-color:var(--ac)}
+.row b{color:var(--ac);flex:none}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+label{font-size:.78rem;color:var(--mut);display:block}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx);font:inherit}
+input:focus,select:focus{outline:2px solid var(--ac);border-color:transparent}
+.q{font-size:.8rem;color:var(--mut);margin:10px 0 4px}
+.ch{display:flex;flex-wrap:wrap;gap:6px}
+.ch button{border:1px solid var(--line);background:transparent;color:var(--tx);padding:6px 12px;border-radius:99px;font:inherit;font-size:.86rem;cursor:pointer}
+.ch button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+.card ol,.card ul{margin:6px 0;padding-left:22px;font-size:.92rem}.card li{margin:4px 0}
+.card p{margin:6px 0;font-size:.9rem}
+.res{position:fixed;left:0;right:0;bottom:62px;background:var(--soft);border-top:1px solid var(--ac);padding:10px 16px}
+.res .in{max-width:720px;margin:0 auto}
+.big{font-size:1.5rem;font-weight:700;color:var(--ac);line-height:1.2}
+.txt{font-size:.88rem;white-space:pre-line;max-height:20vh;overflow:auto}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+.bar .in{max-width:720px;margin:0 auto;display:flex;gap:8px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--tx);padding:11px 14px;border-radius:12px;font:inherit;font-weight:600;cursor:pointer}
+.btn.p{flex:1;background:var(--ac);border-color:var(--ac);color:#fff}
+.note{font-size:.78rem;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🧮 Scores et rappels</h1>
+<div class="cats" id="cats"></div>
+<div class="tabs" id="tabs"></div>
+<div id="body"></div>
+<p class="note">Aide à la décision : seuils et équivalences usuels, à confronter à ton référentiel et aux protocoles de ton service.</p>
+</div>
+<div class="res" id="resbar"><div class="in"><div class="big" id="big"></div><div class="txt" id="txt"></div></div></div>
+<div class="bar"><div class="in"><button class="btn" id="reset">Réinitialiser</button><button class="btn p" id="copy">Copier</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const R=(l,a,p)=>({r:1,l,it:a.map((x,i)=>[x,p?p[i]:i])});
+const CK=(l,a,p)=>({l,it:a.map(x=>[x,p||1])});
+const YN=l=>R(l,['Non','Oui']);
+const T=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
+const OPI=[['Morphine PO',30,'mg'],['Morphine SC',15,'mg'],['Morphine IM',15,'mg'],['Morphine IV',10,'mg'],['Oxycodone PO',15,'mg'],['Oxycodone SC/IV',7.5,'mg'],['Hydromorphone PO',4,'mg'],['Tramadol PO',150,'mg'],['Codéine PO',180,'mg'],['Fentanyl transdermique',12.5,'µg/h'],['Fentanyl IV/SC',0.1,'mg']];
+const arm=n=>['Pas de chute','Chute avant '+n+' s','Effort contre pesanteur limité','Aucun effort contre pesanteur','Aucun mouvement'];
+const SC=[
+{id:'gcs',n:'Glasgow',t:'i',u:' / 15',g:[R('Ouverture des yeux',['Spontanée','À la demande','À la douleur','Aucune'],[4,3,2,1]),R('Réponse verbale',['Orientée','Confuse','Mots inappropriés','Sons incompréhensibles','Aucune'],[5,4,3,2,1]),R('Réponse motrice',['Obéit aux ordres','Orientée (localise)','Évitement (retrait)','Flexion anormale','Extension','Aucune'],[6,5,4,3,2,1])],
+f:(t,s,p)=>p.some(x=>!x)?'Renseigne les 3 composantes.':`Y${p[0]} V${p[1]} M${p[2]} : `+(t==15?'normal':t>=13?'traumatisme crânien léger':t>=9?'traumatisme crânien modéré':'traumatisme crânien grave (≤ 8 : protection des voies aériennes à discuter)')},
+{id:'nihss',n:'NIHSS',t:'i',u:' / 42',g:[R('1a · Vigilance',['Alerte','Somnolent (stimulation mineure)','Stuporeux (stimulations répétées ou douloureuses)','Coma, réflexe ou aucune réponse']),R('1b · Questions (mois, âge)',['Deux correctes','Une correcte','Aucune']),R('1c · Ordres (yeux, main)',['Deux exécutés','Un exécuté','Aucun']),R('2 · Regard',['Normal','Paralysie partielle','Déviation forcée']),R('3 · Champ visuel',['Normal','Hémianopsie partielle','Hémianopsie complète','Bilatérale ou cécité']),R('4 · Paralysie faciale',['Normale','Mineure','Partielle','Complète']),R('5a · Bras gauche (10 s)',arm(10)),R('5b · Bras droit (10 s)',arm(10)),R('6a · Jambe gauche (5 s)',arm(5)),R('6b · Jambe droite (5 s)',arm(5)),R('7 · Ataxie',['Absente','Un membre','Deux membres']),R('8 · Sensibilité',['Normale','Hypoesthésie légère à modérée','Perte sévère ou totale']),R('9 · Langage',['Normal','Aphasie légère à modérée','Aphasie sévère','Mutisme ou aphasie globale']),R('10 · Dysarthrie',['Normale','Légère à modérée','Sévère']),R('11 · Extinction, inattention',['Normale','Dans une modalité','Sévère ou plusieurs modalités'])],
+f:t=>(t==0?'Pas de déficit':t<=4?'Déficit mineur':t<=15?'Déficit modéré':t<=20?'Déficit modéré à sévère':'Déficit sévère')+'\nUn item non renseigné compte 0.'},
+{id:'ott',n:'Ottawa',t:'i',u:' critère(s)',g:[CK('Cheville : douleur malléolaire et…',['Sensibilité osseuse de la malléole latérale (6 cm distaux, bord postérieur ou pointe)','Sensibilité osseuse de la malléole médiale (idem)','Incapacité de faire 4 pas, immédiatement et aux urgences']),CK('Médio-pied : douleur du médio-pied et…',['Sensibilité osseuse de la base du 5e métatarsien','Sensibilité osseuse de l’os naviculaire','Incapacité de faire 4 pas']),CK('Genou : au moins un critère',['Âge ≥ 55 ans','Sensibilité isolée de la rotule','Sensibilité de la tête du péroné','Flexion impossible à 90°','Incapacité de faire 4 pas'])],
+f:(t,s,p)=>`Radio cheville : ${p[0]?'indiquée':'non indiquée'}\nRadio pied : ${p[1]?'indiquée':'non indiquée'}\nRadio genou : ${p[2]?'indiquée':'non indiquée'}\nUn seul critère par zone suffit.`},
+{id:'qsofa',n:'qSOFA',t:'i',g:[CK('Critères',['FR ≥ 22/min','PAS ≤ 100 mmHg','Altération de la conscience (Glasgow < 15)'])],
+f:t=>t>=2?'Positif (≥ 2) : risque élevé d’évolution défavorable, rechercher une défaillance d’organe':'Négatif (< 2) : n’exclut pas un sepsis, à surveiller'},
+{id:'mci',n:'McIsaac',t:'i',g:[CK('Critères',['Fièvre > 38 °C','Absence de toux','Adénopathies cervicales antérieures sensibles','Atteinte amygdalienne (œdème ou exsudat)']),R('Âge',['3 à 14 ans','15 à 44 ans','≥ 45 ans'],[1,0,-1])],
+f:t=>t<=1?'Angine bactérienne peu probable : pas de TDR':'TDR indiqué ; antibiotique si positif'},
+{id:'mrc',n:'MRC (force)',t:'r',h:`<div class="card"><h2>Cotation de la force musculaire (MRC)</h2>${T(['Cote','Description'],[['0','Aucune contraction'],['1','Ébauche de contraction, sans mouvement'],['2','Mouvement possible sans la pesanteur'],['3','Mouvement contre la pesanteur, sans résistance'],['4','Mouvement contre résistance (4− faible, 4 modérée, 4+ forte)'],['5','Force normale']])}</div><div class="card"><h2>Score MRC somme (réanimation)</h2><p>12 groupes musculaires cotés de 0 à 5 : abduction d’épaule, flexion de coude, extension de poignet, flexion de hanche, extension de genou, flexion dorsale de cheville (des deux côtés). Total sur 60.</p><p><b>&lt; 48</b> : faiblesse acquise en réanimation. <b>&lt; 36</b> : forme sévère.</p></div>`},
+{id:'cha',n:'CHA₂DS₂-VA',t:'i',g:[CK('Facteurs (1 point)',['Insuffisance cardiaque / dysfonction VG','Hypertension','Diabète','Maladie vasculaire (IDM, AOMI, plaque aortique)']),CK('Facteur (2 points)',['AVC, AIT ou embolie systémique'],2),R('Âge',['< 65 ans','65 à 74 ans','≥ 75 ans'])],
+f:t=>(t==0?'Pas d’anticoagulation':t==1?'Anticoagulation à envisager':'Anticoagulation recommandée')+'\nScore sans le sexe (recommandations ESC 2024), à confronter à ton référentiel.'},
+{id:'wells',n:'Wells (EP)',t:'i',g:[{l:'Critères',it:[['Signes cliniques de TVP',3],['Diagnostic alternatif moins probable que l’EP',3],['FC > 100/min',1.5],['Immobilisation ≥ 3 j ou chirurgie < 4 sem',1.5],['Antécédent de TVP ou d’EP',1.5],['Hémoptysie',1],['Cancer actif',1]]}],
+f:t=>`Probabilité : ${t<2?'faible':t<=6?'intermédiaire':'forte'}\nDichotomique : EP ${t>4?'probable (> 4)':'peu probable (≤ 4)'}`},
+{id:'gen',n:'Genève (EP)',t:'i',g:[{l:'Critères',it:[['Âge > 65 ans',1],['Antécédent de TVP ou d’EP',3],['Chirurgie ou fracture < 1 mois',2],['Cancer actif',2],['Douleur unilatérale d’un membre inférieur',3],['Hémoptysie',2],['Douleur à la palpation veineuse + œdème unilatéral',4]]},R('Fréquence cardiaque',['< 75/min','75 à 94/min','≥ 95/min'],[0,3,5])],
+f:t=>`Probabilité : ${t<=3?'faible':t<=10?'intermédiaire':'forte'}\nDichotomique : EP ${t>5?'probable (≥ 6)':'peu probable (≤ 5)'}`},
+{id:'crb',n:'CRB-65',t:'i',u:' / 4',g:[CK('Critères',['Confusion','FR ≥ 30/min','PAS < 90 ou PAD ≤ 60 mmHg','Âge ≥ 65 ans'])],
+f:t=>t==0?'Risque faible : prise en charge ambulatoire envisageable':t<=2?'Risque intermédiaire : hospitalisation à discuter':'Risque élevé : hospitalisation urgente, réanimation à discuter'},
+{id:'nyha',n:'NYHA vs mMRC',t:'r',h:`<div class="card"><h2>NYHA (insuffisance cardiaque)</h2>${T(['Classe','Description'],[['I','Aucune limitation : l’activité ordinaire ne provoque pas de symptômes'],['II','Limitation légère : symptômes pour une activité ordinaire, à l’aise au repos'],['III','Limitation marquée : symptômes pour une activité moindre que l’ordinaire, à l’aise au repos'],['IV','Symptômes au repos ou à la moindre activité']])}</div><div class="card"><h2>mMRC (dyspnée respiratoire)</h2>${T(['Stade','Description'],[['0','Dyspnée seulement lors d’un effort intense'],['1','Dyspnée en marchant vite à plat ou en montant une légère pente'],['2','Marche plus lentement que les gens du même âge à cause de la dyspnée, ou s’arrête pour reprendre son souffle à son rythme, à plat'],['3','S’arrête pour respirer après ~100 m ou quelques minutes, à plat'],['4','Trop essoufflé pour sortir de chez soi, ou essoufflé en s’habillant']])}</div><div class="card"><h2>Correspondance approximative</h2>${T(['NYHA','mMRC'],[['I','0'],['II','1 à 2'],['III','3'],['IV','4']])}<p class="note">Deux échelles différentes : la NYHA vise le retentissement de l’insuffisance cardiaque, la mMRC la dyspnée respiratoire (BPCO). L’équivalence est indicative.</p></div>`},
+{id:'irc',n:'IRC / IRA',t:'r',h:`<div class="card"><h2>Maladie rénale chronique (KDIGO)</h2><p>DFG &lt; 60 mL/min/1,73 m² depuis &gt; 3 mois, <b>ou</b> marqueur d’atteinte rénale (albuminurie, anomalie du sédiment, imagerie, histologie) depuis &gt; 3 mois.</p>${T(['Stade','DFG (mL/min/1,73 m²)'],[['G1','≥ 90 (avec marqueur d’atteinte)'],['G2','60 à 89 (avec marqueur d’atteinte)'],['G3a','45 à 59'],['G3b','30 à 44'],['G4','15 à 29'],['G5','< 15 ou dialyse']])}<br>${T(['Albuminurie','Rapport albumine/créatinine'],[['A1','< 30 mg/g (< 3 mg/mmol)'],['A2','30 à 300 mg/g (3 à 30 mg/mmol)'],['A3','> 300 mg/g (> 30 mg/mmol)']])}</div><div class="card"><h2>Insuffisance rénale aiguë (KDIGO)</h2><p>Un critère suffit : créatinine <b>↑ ≥ 26,5 µmol/L en 48 h</b>, ou <b>≥ 1,5 × la valeur de base</b> en 7 jours, ou <b>diurèse &lt; 0,5 mL/kg/h pendant 6 h</b>.</p>${T(['Stade','Créatinine','Diurèse'],[['1','× 1,5 à 1,9 ou ↑ ≥ 26,5 µmol/L','< 0,5 mL/kg/h, 6 à 12 h'],['2','× 2,0 à 2,9','< 0,5 mL/kg/h, ≥ 12 h'],['3','× 3, ou ≥ 353 µmol/L, ou épuration extra-rénale','< 0,3 mL/kg/h ≥ 24 h, ou anurie ≥ 12 h']])}<p class="note">Rechercher d’abord une cause obstructive, pré-rénale (hypovolémie, bas débit) ou néphrotoxique.</p></div>`},
+{id:'cg',n:'Cockcroft',t:'c',fl:[['age','Âge (ans)'],['kg','Poids (kg)'],['cr','Créatinine (µmol/L)']],og:[['sex','Sexe',['Homme','Femme']]],
+run:(v,o)=>{if(!('age'in v&&'kg'in v&&'cr'in v&&o.sex))return null;const d=(140-v.age)*v.kg*(o.sex==='Homme'?1.23:1.04)/v.cr;return{big:Math.round(d)+' mL/min',txt:'Cockcroft-Gault, poids réel. À nuancer si obésité, dénutrition ou fonction rénale instable.'}}},
+{id:'ca',n:'Calcémie corrigée',t:'c',fl:[['ca','Calcium total (mmol/L)'],['alb','Albumine (g/L)'],['prot','Protidémie (g/L)']],og:[],
+run:v=>{if(!('ca'in v))return null;const L=[];let c;if('alb'in v){c=v.ca+0.02*(40-v.alb);L.push('Avec albumine : '+c.toFixed(2)+' mmol/L  (Ca + 0,02 × (40 − alb))')}
+if('prot'in v){const d=v.ca-0.025*v.prot+1;if(c===undefined)c=d;L.push('Avec protidémie : '+d.toFixed(2)+' mmol/L  (Ca − 0,025 × prot + 1)')}
+if(!L.length)return null;return{big:c.toFixed(2)+' mmol/L',txt:L.join('\n')+'\n'+(c<2.2?'Hypocalcémie':c>2.6?'Hypercalcémie':'Valeurs usuelles')+' (2,20 à 2,60)'}}},
+{id:'na',n:'Natrémie corrigée',t:'c',fl:[['na','Natrémie (mmol/L)'],['gl','Glycémie']],og:[['u','Unité de la glycémie',['g/L','mmol/L'],1]],
+run:(v,o)=>{if(!('na'in v&&'gl'in v))return null;const g=o.u==='mmol/L'?v.gl/5.55:v.gl;const c=v.na+(g>1?1.6*(g-1):0);return{big:Math.round(c)+' mmol/L',txt:'+ 1,6 mmol/L par g/L de glycémie au-dessus de 1 g/L (5,55 mmol/L). Certains utilisent 2,4.'}}},
+{id:'ta',n:'Trou anionique',t:'c',fl:[['na','Na (mmol/L)'],['cl','Cl (mmol/L)'],['hco','HCO₃ (mmol/L)'],['alb','Albumine (g/L, option)']],og:[],
+run:v=>{if(!('na'in v&&'cl'in v&&'hco'in v))return null;const t=v.na-(v.cl+v.hco),c='alb'in v?t+0.25*(40-v.alb):t;let x='TA '+t;
+return{big:x+' mmol/L',txt:('alb'in v?'TA corrigé de l’albumine : '+c.toFixed(1)+'\n':'')+(c>16?'Élevé : cétoacidose, acidose lactique, insuffisance rénale, intoxication (salicylés, méthanol, éthylène glycol)':c<8?'Bas : penser à l’hypoalbuminémie ou à une hypercalcémie':'Normal (≈ 8 à 16)')+'\nTA = Na − (Cl + HCO₃), sans le K.'}}},
+{id:'tau',n:'TA urinaire',t:'c',fl:[['na','Na urinaire'],['k','K urinaire'],['cl','Cl urinaire']],og:[],
+run:v=>{if(!('na'in v&&'k'in v&&'cl'in v))return null;const t=v.na+v.k-v.cl;return{big:'TAU '+t,txt:(t<0?'Négatif : excrétion rénale d’ammonium conservée (cause extra-rénale, ex. perte digestive de bicarbonates)':'Positif : défaut d’excrétion d’ammonium (cause rénale, acidose tubulaire)')+'\nTAU = Na + K − Cl (mmol/L), à interpréter avec la clinique et le pH urinaire.'}}},
+{id:'imc',n:'IMC',t:'c',fl:[['kg','Poids (kg)'],['cm','Taille (cm)']],og:[],
+run:v=>{if(!('kg'in v&&'cm'in v))return null;const i=v.kg/Math.pow(v.cm/100,2);return{big:i.toFixed(1)+' kg/m²',txt:i<18.5?'Maigreur':i<25?'Corpulence normale':i<30?'Surpoids':i<35?'Obésité modérée (classe I)':i<40?'Obésité sévère (classe II)':'Obésité massive (classe III)'}}},
+{id:'dn4',n:'DN4',t:'i',u:' / 10',g:[CK('Caractéristiques de la douleur',['Brûlure','Sensation de froid douloureux','Décharges électriques']),CK('Symptômes associés',['Fourmillements','Picotements','Engourdissement','Démangeaisons']),CK('Examen',['Hypoesthésie au tact','Hypoesthésie à la piqûre','Douleur provoquée ou augmentée par le frottement'])],
+f:t=>t>=4?'Douleur neuropathique probable (≥ 4)':'Douleur neuropathique peu probable (< 4)'},
+{id:'algo',n:'Algoplus',t:'i',u:' / 5',g:[CK('Observation, oui = 1 point',['Visage : froncement des sourcils, grimaces, crispation, yeux fermés','Regard : inattentif, fixe, lointain ou suppliant, pleurs','Plaintes orales : « aïe », « ça fait mal », gémissements, cris','Corps : retrait ou protection d’une zone, refus de mobilisation, attitude figée','Comportement : agitation, agressivité, agrippement, prostration, refus de manger'])],
+f:t=>(t>=2?'Douleur probable (≥ 2) : traitement antalgique et réévaluation':'Douleur peu probable (< 2)')+'\nÀ faire au repos puis à la mobilisation, chez la personne qui ne peut pas s’exprimer.'},
+{id:'eq',n:'Équianalgésie',t:'eq'},
+{id:'tit',n:'Titration morphine',t:'r',h:`<div class="card"><h2>Principe</h2><p>Donner de petites doses répétées jusqu’au soulagement, en surveillant les effets indésirables, plutôt qu’une dose fixe. Exemple de protocole, à adapter à celui de ton service.</p></div><div class="card"><h2>Étapes</h2><ol><li><b>Avant</b> : douleur intense (EN ≥ 4/10), âge, poids, fonction rénale et hépatique, FR, SpO₂, vigilance. Naloxone et oxygène à portée de main.</li><li><b>Préparer</b> : 1 ampoule de 10 mg (1 mL) + 9 mL de NaCl 0,9 % = <b>1 mg/mL</b>.</li><li><b>Bolus initial IV</b> : 2 mg (adulte) ; 1 mg si ≥ 75 ans, fragile, insuffisance rénale ou hépatique.</li><li><b>Réévaluer toutes les 5 min</b> : EN, sédation, FR, SpO₂.</li><li><b>Répéter le bolus</b> tant que la douleur persiste (EN &gt; 3) et que le patient reste éveillé, avec une FR correcte.</li><li><b>Arrêter</b> si : EN ≤ 3 (soulagé), somnolence, FR basse (&lt; 10 à 12/min) ou désaturation.</li><li><b>Surdosage</b> : stimuler, oxygène, naloxone en bolus fractionnés (0,04 mg IV toutes les 2 min) jusqu’à une FR efficace.</li><li><b>Noter la dose cumulée</b> utilisée : elle sert de base au relais.</li><li><b>Relais</b> : dose d’entretien à valider avec le senior ; interdose ≈ 1/6 à 1/10 de la dose quotidienne.</li></ol></div><div class="card"><h2>À ne pas oublier</h2><ul><li>Prévenir la constipation (laxatif) et les nausées.</li><li>Sujet âgé, insuffisant rénal : doses réduites et intervalles espacés.</li><li>Réévaluer la douleur et la sédation régulièrement après le relais.</li></ul></div>`},
+{id:'adl',n:'ADL (Katz)',t:'i',u:' / 6',g:['Hygiène corporelle','Habillage','Aller aux toilettes','Locomotion, transferts','Continence','Repas'].map(l=>R(l,['Autonome','Aide partielle','Dépendant'],[1,0.5,0])),
+f:t=>t==6?'Autonomie complète':'Dépendance : plus le score est bas, plus elle est importante'},
+{id:'iadl',n:'IADL (Lawton)',t:'i',u:' / 4',g:['Utiliser le téléphone','Utiliser les transports','Prendre ses médicaments','Gérer son budget'].map(l=>R(l,['Aide ou dépendant','Autonome'])),
+f:t=>(t==4?'Autonome pour les activités instrumentales':'Dépendance pour '+(4-t)+' activité(s)')+'\nVersion courte à 4 items.'},
+{id:'braden',n:'Braden',t:'i',u:' / 23',g:[R('Perception sensorielle',['Complètement limitée','Très limitée','Légèrement limitée','Pas de déficit'],[1,2,3,4]),R('Humidité',['Constamment humide','Très humide','Parfois humide','Rarement humide'],[1,2,3,4]),R('Activité',['Alité','Confiné au fauteuil','Marche occasionnellement','Marche fréquemment'],[1,2,3,4]),R('Mobilité',['Complètement immobile','Très limitée','Légèrement limitée','Sans limitation'],[1,2,3,4]),R('Nutrition',['Très pauvre','Probablement inadéquate','Adéquate','Excellente'],[1,2,3,4]),R('Friction et cisaillement',['Problème','Problème potentiel','Pas de problème apparent'],[1,2,3])],
+f:(t,s,p)=>p.some(x=>!x)?'Renseigne les 6 items.':t<=9?'Risque d’escarre très élevé':t<=12?'Risque élevé':t<=14?'Risque modéré':t<=18?'Risque faible':'Pas de risque'},
+{id:'norton',n:'Norton',t:'i',u:' / 20',g:[R('État général',['Très mauvais','Mauvais','Assez bon','Bon'],[1,2,3,4]),R('État mental',['Stuporeux','Confus','Apathique','Alerte'],[1,2,3,4]),R('Activité',['Alité','Assis (fauteuil)','Marche avec aide','Ambulant'],[1,2,3,4]),R('Mobilité',['Immobile','Très limitée','Légèrement limitée','Totale'],[1,2,3,4]),R('Incontinence',['Urinaire et fécale','Urinaire','Occasionnelle','Aucune'],[1,2,3,4])],
+f:(t,s,p)=>p.some(x=>!x)?'Renseigne les 5 items.':t<=12?'Risque d’escarre élevé':t<=14?'Risque d’escarre':'Risque faible'},
+{id:'auditc',n:'AUDIT-C',t:'i',u:' / 12',g:[R('Fréquence de consommation',['Jamais','1 fois par mois ou moins','2 à 4 fois par mois','2 à 3 fois par semaine','≥ 4 fois par semaine']),R('Verres standard un jour typique',['1 ou 2','3 ou 4','5 ou 6','7 à 9','≥ 10']),R('≥ 6 verres en une occasion',['Jamais','Moins d’une fois par mois','Une fois par mois','Une fois par semaine','Tous les jours ou presque']),R('Sexe',['Homme','Femme'],[0,0])],
+f:(t,s)=>{const f=s.includes('Femme');if(!f&&!s.includes('Homme'))return'Précise le sexe pour le seuil.';return t>=(f?3:4)?'Consommation à risque (seuil ≥ '+(f?3:4)+')':'Pas de consommation à risque (seuil ≥ '+(f?3:4)+')'}},
+{id:'fager',n:'Fagerström',t:'i',u:' / 10',g:[R('Délai avant la 1re cigarette après le réveil',['> 60 min','31 à 60 min','6 à 30 min','≤ 5 min']),YN('Difficile de s’abstenir dans les lieux interdits'),R('Cigarette la plus indispensable',['Une autre','La première du matin']),R('Nombre de cigarettes par jour',['≤ 10','11 à 20','21 à 30','≥ 31']),YN('Fume plus le matin'),YN('Fume même malade, alité')],
+f:t=>t<=2?'Pas de dépendance':t<=4?'Dépendance faible':t<=6?'Dépendance moyenne':t<=8?'Dépendance forte':'Dépendance très forte'}
+];
+const ID={};SC.forEach(s=>ID[s.id]=s);
+const CATS=[['Urgences',['ott','qsofa','mci','gcs']],['Neurologie',['gcs','nihss','mrc']],['Cardio-pneumo',['cha','wells','gen','crb','nyha']],['Néphro-métabo',['irc','cg','ca','na','ta','tau','imc']],['Douleur',['dn4','algo','eq','tit']],['Gériatrie',['adl','iadl','braden','norton','algo']],['Addicto',['auditc','fager']]];
+const st={};let cat=0,cur='ott',last='';
+const S=()=>st[cur]||(st[cur]={c:{},v:{},o:{}});
+const fmt=n=>String(Math.round(n*100)/100).replace('.',',');
+function draw(){const s=ID[cur],x=S();
+if(s.t==='c')s.og.forEach(g=>{if(g[3]&&!x.o[g[0]])x.o[g[0]]=g[2][0]});
+if(s.t==='eq'){x.o.src=x.o.src||OPI[0][0];x.o.dst=x.o.dst||OPI[1][0]}
+$('cats').innerHTML=CATS.map((c,i)=>`<button class="cat ${i==cat?'on':''}" data-cat="${i}">${c[0]}</button>`).join('');
+$('tabs').innerHTML=CATS[cat][1].map(id=>`<button class="tab ${id==cur?'on':''}" data-t="${id}">${ID[id].n}</button>`).join('');
+const sel=k=>`<select data-s="${k}">${OPI.map(o=>`<option ${x.o[k]===o[0]?'selected':''}>${o[0]}</option>`).join('')}</select>`;
+$('body').innerHTML=s.t==='i'?s.g.map((g,gi)=>`<div class="card"><h2>${g.l}</h2>${g.it.map((it,ii)=>`<button class="row ${(x.c[gi]||[]).includes(ii)?'on':''}" data-g="${gi}" data-i="${ii}"><span>${it[0]}</span><b>${it[1]>0?'+':''}${it[1]}</b></button>`).join('')}</div>`).join('')
+:s.t==='r'?s.h
+:s.t==='eq'?`<div class="card"><div class="q">Opioïde source</div>${sel('src')}<div class="g" style="margin-top:10px"><div><label>Dose sur 24 h (fentanyl TD en µg/h)</label><input data-f="dose" inputmode="decimal" autocomplete="off" value="${x.v.dose||''}"></div></div><div class="q">Opioïde destination</div>${sel('dst')}</div><div class="card"><h2>Doses équivalentes à 30 mg de morphine PO / 24 h</h2>${T(['Opioïde','Dose'],OPI.map(o=>[o[0],fmt(o[1])+' '+o[2]]))}<p class="note">Rapports variables selon les sources : à vérifier avec ton référentiel (SFAP, protocole du service).</p></div>`
+:`<div class="card"><div class="g">${s.fl.map(f=>`<div><label>${f[1]}</label><input data-f="${f[0]}" inputmode="decimal" autocomplete="off" value="${x.v[f[0]]||''}"></div>`).join('')}</div>${s.og.map(g=>`<div class="q">${g[1]}</div><div class="ch">${g[2].map(o=>`<button data-og="${g[0]}" data-o="${o}" class="${x.o[g[0]]===o?'on':''}">${o}</button>`).join('')}</div>`).join('')}</div>`;
+$('resbar').style.display=s.t==='r'?'none':'';
+upd()}
+function upd(){const s=ID[cur],x=S();let big,txt;
+if(s.t==='r'){last=$('body').innerText;return}
+if(s.t==='i'){let t=0,sel=[],p=[];s.g.forEach((g,gi)=>{let q=0;(x.c[gi]||[]).forEach(ii=>{q+=g.it[ii][1];sel.push(g.it[ii][0])});p.push((x.c[gi]||[]).length?q:0);t+=q});
+big=t+(s.u||' points');txt=s.f(t,sel,p)}
+else if(s.t==='eq'){const a=OPI.find(o=>o[0]===x.o.src),b=OPI.find(o=>o[0]===x.o.dst),d=parseFloat((x.v.dose||'').replace(',','.'));
+if(isNaN(d)){big='—';txt='Saisis la dose de l’opioïde source.'}else{const r=d*b[1]/a[1];big=fmt(r)+' '+b[2];txt=a[0]+' '+fmt(d)+' '+a[2]+' ≈ '+b[0]+' '+fmt(r)+' '+b[2]+' (par 24 h)';
+if(a[0].split(' ')[0]!==b[0].split(' ')[0])txt+='\nChangement d’opioïde : tolérance croisée incomplète, réduire de 25 à 50 % (soit '+fmt(r*0.75)+' à '+fmt(r*0.5)+' '+b[2]+'), puis titrer.\nArrondir aux présentations disponibles.'}}
+else{const v={};s.fl.forEach(f=>{const n=parseFloat((x.v[f[0]]||'').replace(',','.'));if(!isNaN(n))v[f[0]]=n});
+const r=s.run(v,x.o)||{big:'—',txt:'Renseigne les champs nécessaires.'};big=r.big;txt=r.txt}
+$('big').textContent=big;$('txt').textContent=txt;last=s.n+' : '+big+' — '+txt.replace(/\n/g,' ; ')}
+$('cats').onclick=e=>{const b=e.target.closest('.cat');if(b){cat=+b.dataset.cat;cur=CATS[cat][1][0];draw()}};
+$('tabs').onclick=e=>{const b=e.target.closest('.tab');if(b){cur=b.dataset.t;draw()}};
+$('body').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=ID[cur],x=S();
+if(b.dataset.g!==undefined){const gi=+b.dataset.g,ii=+b.dataset.i,a=x.c[gi]||[];x.c[gi]=s.g[gi].r?(a[0]===ii?[]:[ii]):(a.includes(ii)?a.filter(k=>k!==ii):[...a,ii])}
+else if(b.dataset.og){const g=s.og.find(g=>g[0]===b.dataset.og);x.o[g[0]]=x.o[g[0]]===b.dataset.o&&!g[3]?'':b.dataset.o}
+else return;draw()};
+$('body').oninput=e=>{if(e.target.dataset.f){S().v[e.target.dataset.f]=e.target.value;upd()}};
+$('body').onchange=e=>{if(e.target.dataset.s){S().o[e.target.dataset.s]=e.target.value;upd()}};
+$('reset').onclick=()=>{delete st[cur];draw()};
+$('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText(last);b.textContent='Copié ✔'}catch(e){b.textContent='Copie impossible'}setTimeout(()=>b.textContent='Copier',1600)};
+draw();
+</script>
+</body>
+</html>
